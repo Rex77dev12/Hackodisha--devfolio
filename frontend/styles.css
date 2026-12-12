@@ -246,3 +246,18 @@ main { padding-bottom: 1rem; }
 @media print {
   .site-header, .site-footer, .actions, .status { display: none; }
 }
+
+/* multi-step guides */
+.start-guide, .history { margin: 1rem 0; padding: 0.6rem 0.9rem; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); }
+.start-guide summary, .history summary { cursor: pointer; font-weight: 600; }
+.steps-list { list-style: none; padding: 0; }
+.step-head { margin: 0 0 0.4rem; }
+.step-text { margin: 0.25rem 0; font-size: 1.05rem; }
+.step-card .actions { margin: 0.75rem 0 0; gap: 0.5rem; }
+a.btn[aria-disabled="true"] { opacity: 0.55; pointer-events: none; }
+@media print {
+  .error-box, .start-guide, .field-error, .site-footer { display: none; }
+  .history[open], .history { border: none; padding: 0; }
+  .card { break-inside: avoid; }
+  a.btn { display: none; }
+}

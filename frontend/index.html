@@ -39,6 +39,7 @@
       <div class="actions">
         <button type="button" id="go-upload" class="btn btn-primary">Update a guide</button>
         <button type="button" id="go-demo" class="btn btn-secondary">Try the demo example</button>
+        <button type="button" id="go-demo-guide" class="btn btn-secondary">Try the example guide (3 steps)</button>
       </div>
     </section>
 
@@ -46,6 +47,19 @@
     <section id="screen-upload" class="screen" aria-labelledby="upload-title" hidden>
       <h1 id="upload-title" tabindex="-1">Compare two screenshots</h1>
       <p id="ocr-warning" class="notice notice-warn" hidden></p>
+      <p id="guide-bar" class="banner" hidden></p>
+
+      <details id="start-guide-box" class="start-guide">
+        <summary>Updating several steps? Start a guide</summary>
+        <p class="help">A guide keeps up to 20 steps together, so you can download them as one page.</p>
+        <div class="field">
+          <label for="guide-title-input">Guide name</label>
+          <input type="text" id="guide-title-input" maxlength="120" placeholder="For example: Change your plan">
+        </div>
+        <div class="actions">
+          <button type="button" id="start-guide" class="btn btn-secondary">Start the guide</button>
+        </div>
+      </details>
 
       <form id="upload-form" novalidate>
         <div class="file-grid">
@@ -74,6 +88,12 @@
           <textarea id="instruction" name="instruction" rows="3" maxlength="600" aria-describedby="instruction-count instruction-error" placeholder="For example: Click the Settings gear in the top-right corner, then select Billing."></textarea>
           <p class="help" id="instruction-count">0 / 600 characters</p>
           <p class="field-error" id="instruction-error"></p>
+        </div>
+
+        <div class="field field-check" id="reuse-wrap" hidden>
+          <input type="checkbox" id="reuse-shots" name="reuse_shots">
+          <label for="reuse-shots">Use the same screenshots as the previous step</label>
+          <p class="help">Tick this when the next step happens on the same screens. You can then leave the file fields empty.</p>
         </div>
 
         <div class="field field-check">
@@ -140,6 +160,11 @@
       <p id="mappings-empty" class="empty" hidden>ORYN could not link any part of the step to a control in the old screenshot. You can still write the updated step yourself below.</p>
       <div id="mapping-cards" class="cards"></div>
 
+      <details id="history-box" class="history" hidden>
+        <summary>Change history for this step</summary>
+        <ol id="history-list"></ol>
+      </details>
+
       <section class="revised" aria-labelledby="revised-title">
         <h2 id="revised-title">Revised step</h2>
         <p class="label">Original step</p>
@@ -161,6 +186,7 @@
       </section>
 
       <div class="actions actions-end">
+        <button type="button" class="btn btn-secondary back-steps" hidden>Back to the guide</button>
         <button type="button" class="btn btn-link start-over">Start over</button>
       </div>
     </section>
@@ -177,7 +203,8 @@
           <a id="download-html" class="btn btn-primary" href="#" download>Download HTML guide</a>
           <a id="download-json" class="btn btn-secondary" href="#" download>Download JSON</a>
         </div>
-        <p class="help">Tip: open the HTML file in your browser and use Print to save it as a PDF.</p>
+        <button type="button" class="btn btn-secondary print-page">Print or save as PDF</button>
+        <p class="help">The downloaded HTML page can also be printed to PDF from your browser.</p>
       </div>
       <div id="guide-rejected" hidden>
         <p class="lead">You rejected the suggested step, so there is nothing to export. You can review it again or start over with other screenshots.</p>
@@ -186,7 +213,27 @@
         </div>
       </div>
       <div class="actions">
+        <button type="button" class="btn btn-primary back-steps" hidden>Back to the guide</button>
         <button type="button" class="btn btn-secondary start-over">Start over</button>
+      </div>
+    </section>
+
+    <!-- 6. Multi-step guide -->
+    <section id="screen-steps" class="screen" aria-labelledby="steps-title" hidden>
+      <h1 id="steps-title" tabindex="-1">Guide</h1>
+      <p id="steps-banner" class="banner" hidden></p>
+      <p id="steps-summary" class="lead"></p>
+      <ol id="steps-list" class="cards steps-list"></ol>
+      <p id="steps-empty" class="empty" hidden>This guide has no steps yet. Add the first one.</p>
+      <div class="actions">
+        <button type="button" id="add-step" class="btn btn-primary">Add a step</button>
+        <a id="guide-html" class="btn btn-secondary" href="#" download>Download guide (HTML)</a>
+        <a id="guide-json" class="btn btn-secondary" href="#" download>Download guide (JSON)</a>
+        <button type="button" class="btn btn-secondary print-page">Print or save as PDF</button>
+      </div>
+      <p id="guide-export-note" class="help"></p>
+      <div class="actions actions-end">
+        <button type="button" id="delete-guide" class="btn btn-danger">Delete this guide</button>
       </div>
     </section>
   </main>

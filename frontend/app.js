@@ -124,6 +124,7 @@ const state = {
   openCandidates: new Set(),
   previewUrls: { old: null, new: null },
   busy: false,
+  guide: null,            // the multi-step guide being worked on, if any
 };
 
 function $(id) {
@@ -261,7 +262,7 @@ function syncControls() {
 
 /* ---------- screens ---------- */
 
-const SCREENS = ["landing", "upload", "results", "guide"];
+const SCREENS = ["landing", "upload", "results", "guide", "steps"];
 
 function showScreen(name) {
   SCREENS.forEach((s) => { $("screen-" + s).hidden = s !== name; });
@@ -276,6 +277,16 @@ function init() {
   $("brand-home").addEventListener("click", () => { clearError(); showScreen("landing"); });
   $("go-upload").addEventListener("click", () => { clearError(); showScreen("upload"); });
   $("go-demo").addEventListener("click", runDemo);
+  $("go-demo-guide").addEventListener("click", runDemoGuide);
+  $("start-guide").addEventListener("click", startGuide);
+  $("add-step").addEventListener("click", () => { clearError(); resetUploadForm(); updateUploadForGuide(); showScreen("upload"); });
+  $("delete-guide").addEventListener("click", deleteGuide);
+  $("reuse-shots").addEventListener("change", () => {
+    setFieldError("old-image", "");
+    setFieldError("new-image", "");
+  });
+  document.querySelectorAll(".back-steps").forEach((b) => b.addEventListener("click", backToSteps));
+  document.querySelectorAll(".print-page").forEach((b) => b.addEventListener("click", () => window.print()));
   $("error-start-over").addEventListener("click", startOver);
   document.querySelectorAll(".start-over").forEach((b) => b.addEventListener("click", startOver));
 
@@ -386,8 +397,12 @@ async function runDemo() {
 
 function runExample(id) {
   withBusy("Reading both screenshots…", async () => {
-    const q = useVision() ? "?use_vision=true" : "";
+    const params = [];
+    if (useVision()) params.push("use_vision=true");
+    if (state.guide) params.push("guide_id=" + encodeURIComponent(state.guide.guide_id));
+    const q = params.length ? "?" + params.join("&") : "";
     const result = await api("/api/examples/" + encodeURIComponent(id) + "/compare" + q, { method: "POST" });
+    if (state.guide) await refreshGuide();
     loadResult(result);
   });
 }
@@ -434,9 +449,11 @@ function onCompare(event) {
   const oldFile = $("old-image").files[0];
   const newFile = $("new-image").files[0];
   const text = $("instruction").value.trim();
+  const reuseFrom = reuseSessionId();
+  const check = (f) => (reuseFrom && !f ? "" : validateFile(f, maxMb()));
   const errs = {
-    "old-image": validateFile(oldFile, maxMb()),
-    "new-image": validateFile(newFile, maxMb()),
+    "old-image": check(oldFile),
+    "new-image": check(newFile),
     instruction: !text ? "Type the old instruction from the tutorial."
       : text.length > MAX_CHARS ? "Keep the instruction under " + MAX_CHARS + " characters." : "",
   };
@@ -450,12 +467,15 @@ function onCompare(event) {
     return;
   }
   const form = new FormData();
-  form.append("old_image", oldFile);
-  form.append("new_image", newFile);
+  if (oldFile) form.append("old_image", oldFile);
+  if (newFile) form.append("new_image", newFile);
   form.append("instruction", text);
+  if (state.guide) form.append("guide_id", state.guide.guide_id);
+  if (reuseFrom) form.append("reuse_images_from", reuseFrom);
   form.append("use_vision", useVision() ? "true" : "false");
   withBusy("Reading both screenshots…", async () => {
     const result = await api("/api/compare", { method: "POST", body: form });
+    if (state.guide) await refreshGuide();
     loadResult(result);
   });
 }
@@ -475,14 +495,14 @@ function resetUploadForm() {
 
 /* ---------- results ---------- */
 
-function loadResult(result) {
+function loadResult(result, forceReview) {
   if (!result || !result.session_id) throw new ApiError(500, "The server sent an unexpected answer.", "");
   state.result = result;
   state.decisions = {};
   state.openCandidates = new Set();
   renderResults();
   const rs = result.revised_step || {};
-  if (rs.review_status === "accepted" || rs.review_status === "edited") {
+  if (!forceReview && (rs.review_status === "accepted" || rs.review_status === "edited")) {
     renderGuide();
     showScreen("guide");
   } else {
@@ -525,6 +545,30 @@ function renderResults() {
   renderClauses();
   renderMappings();
   renderRevised();
+  renderHistory();
+  syncGuideButtons();
+}
+
+const HISTORY_WORDS = {
+  compared: "Compared the screenshots",
+  chose: "Picked a match by hand",
+  accepted: "Accepted ORYN's wording",
+  edited: "Saved an edited step",
+  rejected: "Rejected the suggested step",
+};
+
+function renderHistory() {
+  const list = $("history-list");
+  clear(list);
+  const items = (state.result && state.result.history) || [];
+  items.forEach((h) => {
+    const when = new Date(h.at);
+    const time = isNaN(when.getTime()) ? "" : when.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) + ": ";
+    const detail = String(h.detail || "").replace(/^m\d+:\s*/, "");
+    const words = HISTORY_WORDS[h.event] || h.event;
+    list.appendChild(el("li", { text: time + words + (detail ? " (" + detail + ")" : "") }));
+  });
+  $("history-box").hidden = items.length === 0;
 }
 
 function addBox(overlay, box, img, className, label, title) {
@@ -855,12 +899,219 @@ function renderGuide() {
     $("download-html").href = "#";
     $("download-json").href = "#";
   }
+  syncGuideButtons();
+}
+
+/* ---------- multi-step guides ---------- */
+
+const STEP_STATUS_WORDS = {
+  accepted: "Accepted",
+  edited: "Edited by you",
+  rejected: "Rejected, the original step is kept",
+  pending: "Not reviewed yet",
+};
+
+function guidePath(id, suffix) {
+  return "/api/guides/" + encodeURIComponent(id) + (suffix || "");
+}
+
+function guideSteps() {
+  return (state.guide && state.guide.steps) || [];
+}
+
+function reuseSessionId() {
+  const steps = guideSteps();
+  if (!state.guide || !$("reuse-shots").checked || !steps.length) return "";
+  return steps[steps.length - 1].session_id;
+}
+
+/** Shows or hides the guide-only parts of the screens. */
+function syncGuideButtons() {
+  const inGuide = Boolean(state.guide);
+  document.querySelectorAll(".back-steps").forEach((b) => { b.hidden = !inGuide; });
+  document.querySelectorAll(".start-over").forEach((b) => { b.hidden = inGuide; });
+}
+
+function updateUploadForGuide() {
+  const g = state.guide;
+  const steps = guideSteps();
+  $("guide-bar").hidden = !g;
+  $("start-guide-box").hidden = Boolean(g);
+  if (g) $("guide-bar").textContent = "Adding step " + (steps.length + 1) + " to the guide \u201c" + g.title + "\u201d.";
+  $("reuse-wrap").hidden = !(g && steps.length);
+  if (!(g && steps.length)) $("reuse-shots").checked = false;
+}
+
+function setGuide(g) {
+  state.guide = g;
+  syncGuideButtons();
+  updateUploadForGuide();
+}
+
+function renderSteps() {
+  const g = state.guide;
+  if (!g) return;
+  $("steps-title").textContent = "Guide: " + g.title;
+  const banner = $("steps-banner");
+  banner.hidden = !g.prepared_example;
+  banner.textContent = g.prepared_example ? String(g.prepared_example) : "";
+  const steps = guideSteps();
+  $("steps-summary").textContent = steps.length
+    ? g.approved_count + " of " + steps.length + " steps reviewed and approved. Steps you have not approved keep their original wording in the download."
+    : "";
+  const list = $("steps-list");
+  clear(list);
+  steps.forEach((st, i) => {
+    const shown = st.accepted_text || st.proposed_text || st.original_text;
+    const review = el("button", { className: "btn btn-small btn-primary", text: "Review", attrs: { type: "button", "aria-label": "Review step " + st.number } });
+    review.addEventListener("click", () => openStep(st.session_id));
+    const up = el("button", { className: "btn btn-small btn-secondary", text: "Move up", attrs: { type: "button", "aria-label": "Move step " + st.number + " up" } });
+    up.disabled = i === 0;
+    up.addEventListener("click", () => moveStep(st.session_id, "up"));
+    const down = el("button", { className: "btn btn-small btn-secondary", text: "Move down", attrs: { type: "button", "aria-label": "Move step " + st.number + " down" } });
+    down.disabled = i === steps.length - 1;
+    down.addEventListener("click", () => moveStep(st.session_id, "down"));
+    const remove = el("button", { className: "btn btn-small btn-danger", text: "Remove", attrs: { type: "button", "aria-label": "Remove step " + st.number } });
+    remove.addEventListener("click", () => removeStep(st.session_id, st.number));
+    const status = STEP_STATUS_WORDS[st.review_status] || st.review_status;
+    list.appendChild(el("li", { className: "card step-card" }, [
+      el("p", { className: "step-head" }, [
+        el("span", { className: "num", text: String(st.number) }),
+        el("strong", { text: " " + status }),
+      ]),
+      el("p", { className: "step-text", text: shown }),
+      st.original_text !== shown ? el("p", { className: "help", text: "Original: " + st.original_text }) : null,
+      st.needs_input ? el("p", { className: "notice notice-warn", text: "ORYN could not find a control from this step. Review it and write the step yourself." }) : null,
+      st.reuses_previous_screenshots ? el("p", { className: "help", text: "Uses the same screenshots as the step before it." }) : null,
+      el("div", { className: "actions" }, [review, up, down, remove]),
+    ]));
+  });
+  $("steps-empty").hidden = steps.length > 0;
+  $("add-step").disabled = steps.length >= g.max_steps;
+  const canExport = g.approved_count > 0;
+  ["guide-html", "guide-json"].forEach((id) => {
+    const a = $(id);
+    a.href = canExport ? guidePath(g.guide_id, id === "guide-html" ? "/export.html" : "/export.json") : "#";
+    if (canExport) a.removeAttribute("aria-disabled"); else a.setAttribute("aria-disabled", "true");
+  });
+  $("guide-export-note").textContent = canExport ? ""
+    : "Approve at least one step (Accept or Save my edit) before you download the guide.";
+  if (steps.length >= g.max_steps) {
+    $("guide-export-note").textContent += " This guide has the most steps allowed (" + g.max_steps + ").";
+  }
+}
+
+async function refreshGuide() {
+  const g = await api(guidePath(state.guide.guide_id));
+  setGuide(g);
+  return g;
+}
+
+function showSteps() {
+  renderSteps();
+  showScreen("steps");
+}
+
+function startGuide() {
+  const title = $("guide-title-input").value.trim();
+  withBusy("Starting the guide…", async () => {
+    const g = await postJson("/api/guides", { title });
+    setGuide(g);
+    $("guide-title-input").value = "";
+    showSteps();
+    return "Guide started. Add the first step.";
+  });
+}
+
+async function runDemoGuide() {
+  clearError();
+  let id = "demo_guide";
+  try {
+    const data = await api("/api/examples");
+    const gs = Array.isArray(data && data.guides) ? data.guides : [];
+    if (gs.length) id = gs[0].id;
+  } catch (_err) { /* fall back to the default id */ }
+  withBusy("Reading the screenshots for each step…", async () => {
+    const g = await api("/api/examples/guides/" + encodeURIComponent(id), { method: "POST" });
+    setGuide(g);
+    showSteps();
+  });
+}
+
+function openStep(sid) {
+  withBusy("Opening the step…", async () => {
+    const result = await api(sessionPath(sid));
+    loadResult(result, true);
+  });
+}
+
+function moveStep(sid, direction) {
+  withBusy("Moving the step…", async () => {
+    const g = await postJson(guidePath(state.guide.guide_id, "/move"), { session_id: sid, direction });
+    setGuide(g);
+    renderSteps();
+    return "Step moved.";
+  });
+}
+
+function removeStep(sid, number) {
+  if (!window.confirm("Remove step " + number + " from the guide? This cannot be undone.")) return;
+  withBusy("Removing the step…", async () => {
+    const g = await api(guidePath(state.guide.guide_id, "/steps/" + encodeURIComponent(sid)), { method: "DELETE" });
+    setGuide(g);
+    renderSteps();
+    return "Step removed.";
+  });
+}
+
+function deleteGuide() {
+  if (!state.guide) return;
+  if (!window.confirm("Delete this whole guide and all its steps? This cannot be undone.")) return;
+  withBusy("Deleting the guide…", async () => {
+    try {
+      await api(guidePath(state.guide.guide_id), { method: "DELETE" });
+    } catch (_err) {
+      // Already expired: nothing left to delete.
+    }
+    leaveGuide();
+    return "Guide deleted.";
+  });
+}
+
+/** Forgets the guide in this page and returns to a fresh upload screen. */
+function leaveGuide() {
+  state.guide = null;
+  state.result = null;
+  resetUploadForm();
+  setGuide(null);
+  showScreen("upload");
+}
+
+function backToSteps() {
+  if (!state.guide) return;
+  withBusy("Loading the guide…", async () => {
+    try {
+      await refreshGuide();
+    } catch (err) {
+      if (err && err.status === 404) {
+        leaveGuide();
+        throw new ApiError(404, "This guide has expired or was deleted. You can start a new one.", "");
+      }
+      throw err;
+    }
+    showSteps();
+  });
 }
 
 /* ---------- start over ---------- */
 
 async function startOver() {
   if (state.busy) return;
+  if (state.guide) {
+    // Inside a guide, starting over would delete a step; go back to the guide instead.
+    backToSteps();
+    return;
+  }
   const r = state.result;
   clearError();
   if (r && r.session_id) {
