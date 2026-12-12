@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ORYN – update outdated tutorial steps</title>
+  <link rel="stylesheet" href="/static/styles.css">
+  <script src="/static/app.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <button type="button" class="brand" id="brand-home" aria-label="ORYN home">ORYN</button>
+      <p class="tagline">Tutorial step updater</p>
+    </div>
+  </header>
+
+  <main id="main" class="wrap">
+    <div id="status" class="status" role="status" aria-live="polite"></div>
+    <div id="error" class="error-box" role="alert" hidden>
+      <p id="error-text"></p>
+      <button type="button" id="error-start-over" class="btn btn-secondary" hidden>Start over</button>
+    </div>
+
+    <!-- 1. Landing -->
+    <section id="screen-landing" class="screen" aria-labelledby="landing-title">
+      <h1 id="landing-title" tabindex="-1">ORYN</h1>
+      <p class="lead">Update outdated software tutorials by comparing an old screenshot with the current interface.</p>
+
+      <h2>How it works</h2>
+      <ol class="steps">
+        <li><strong>Upload</strong> the old tutorial screenshot, a screenshot of the product today, and the old step text.</li>
+        <li><strong>Compare.</strong> ORYN reads the text on both screens and finds where each control in the step went: unchanged, moved, renamed, replaced or missing.</li>
+        <li><strong>Review.</strong> You check the evidence, then accept, edit or reject the suggested step before you download the updated guide.</li>
+      </ol>
+
+      <div class="actions">
+        <button type="button" id="go-upload" class="btn btn-primary">Update a guide</button>
+        <button type="button" id="go-demo" class="btn btn-secondary">Try the demo example</button>
+      </div>
+    </section>
+
+    <!-- 2. Upload workspace -->
+    <section id="screen-upload" class="screen" aria-labelledby="upload-title" hidden>
+      <h1 id="upload-title" tabindex="-1">Compare two screenshots</h1>
+      <p id="ocr-warning" class="notice notice-warn" hidden></p>
+
+      <form id="upload-form" novalidate>
+        <div class="file-grid">
+          <div class="field">
+            <label for="old-image">Old tutorial screenshot</label>
+            <input type="file" id="old-image" name="old_image" accept="image/png,image/jpeg" aria-describedby="old-image-help old-image-error">
+            <p class="help" id="old-image-help">PNG or JPEG, up to <span class="max-mb">8</span> MB.</p>
+            <p class="field-error" id="old-image-error"></p>
+            <div class="preview" id="old-preview" hidden>
+              <img id="old-preview-img" alt="Preview of the old tutorial screenshot">
+            </div>
+          </div>
+          <div class="field">
+            <label for="new-image">Current screenshot</label>
+            <input type="file" id="new-image" name="new_image" accept="image/png,image/jpeg" aria-describedby="new-image-help new-image-error">
+            <p class="help" id="new-image-help">PNG or JPEG, up to <span class="max-mb">8</span> MB.</p>
+            <p class="field-error" id="new-image-error"></p>
+            <div class="preview" id="new-preview" hidden>
+              <img id="new-preview-img" alt="Preview of the current screenshot">
+            </div>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="instruction">Old instruction text</label>
+          <textarea id="instruction" name="instruction" rows="3" maxlength="600" aria-describedby="instruction-count instruction-error" placeholder="For example: Click the Settings gear in the top-right corner, then select Billing."></textarea>
+          <p class="help" id="instruction-count">0 / 600 characters</p>
+          <p class="field-error" id="instruction-error"></p>
+        </div>
+
+        <div class="field field-check">
+          <input type="checkbox" id="use-vision" name="use_vision">
+          <label for="use-vision">Also ask Claude vision (needs an API key on the server)</label>
+          <p class="help" id="vision-help"></p>
+        </div>
+
+        <p class="privacy" id="privacy-note">Screenshots stay in this server's memory for about 30 minutes and are never saved to disk. Do not upload screenshots with passwords or personal data.</p>
+
+        <div class="actions">
+          <button type="submit" id="compare-btn" class="btn btn-primary">Compare</button>
+        </div>
+      </form>
+
+      <section class="examples" aria-labelledby="examples-title">
+        <h2 id="examples-title">Or try an example pair</h2>
+        <p class="help" id="examples-note"></p>
+        <ul id="examples-list" class="examples-list"></ul>
+        <p id="examples-empty" class="empty" hidden>No examples are available on this server.</p>
+      </section>
+    </section>
+
+    <!-- 3 + 4. Comparison and review -->
+    <section id="screen-results" class="screen" aria-labelledby="results-title" hidden>
+      <h1 id="results-title" tabindex="-1">Comparison</h1>
+      <p id="prepared-banner" class="banner" hidden></p>
+      <p id="redesign-notice" class="notice notice-warn" hidden>The layout changed a lot between the two screenshots. Matches are less reliable here, so check each one carefully.</p>
+      <ul id="notices" class="notices" hidden></ul>
+
+      <div class="compare-controls">
+        <input type="checkbox" id="show-changed" checked>
+        <label for="show-changed">Show changed areas</label>
+      </div>
+
+      <div class="shots">
+        <figure class="shot-figure">
+          <figcaption>Old tutorial screenshot</figcaption>
+          <div class="shot" id="old-shot">
+            <img id="old-img" alt="Old tutorial screenshot with the controls named in the step outlined">
+            <div class="overlay" id="old-overlay" aria-hidden="true"></div>
+          </div>
+          <ol class="legend" id="old-legend" aria-label="Highlighted in the old screenshot"></ol>
+        </figure>
+        <figure class="shot-figure">
+          <figcaption>Current screenshot</figcaption>
+          <div class="shot" id="new-shot">
+            <img id="new-img" alt="Current screenshot with the matching controls outlined">
+            <div class="overlay" id="new-overlay" aria-hidden="true"></div>
+          </div>
+          <ol class="legend" id="new-legend" aria-label="Highlighted in the current screenshot"></ol>
+        </figure>
+      </div>
+      <p class="help key">Key: solid outline = control named in the step (old) or the chosen match (current); dotted outline with "?" = a possible match still to confirm; faint dashed box = area that changed visually.</p>
+      <p id="regions-note" class="help"></p>
+      <p id="engine-info" class="engine"></p>
+
+      <h2 id="review-title">Review suggestions</h2>
+      <p class="help">Confidence labels (High, Medium, Low, No match) come from fixed rules about the evidence. They are not probabilities.</p>
+      <div id="clauses-wrap" hidden>
+        <h3>How ORYN split the step</h3>
+        <ol id="clauses" class="clauses"></ol>
+      </div>
+      <p id="mappings-empty" class="empty" hidden>ORYN could not link any part of the step to a control in the old screenshot. You can still write the updated step yourself below.</p>
+      <div id="mapping-cards" class="cards"></div>
+
+      <section class="revised" aria-labelledby="revised-title">
+        <h2 id="revised-title">Revised step</h2>
+        <p class="label">Original step</p>
+        <p class="original"><del id="revised-original"></del></p>
+        <p id="revised-message" class="notice notice-warn" hidden></p>
+        <div class="field">
+          <label for="revised-text">Proposed step (you can edit it)</label>
+          <textarea id="revised-text" rows="3" maxlength="600" aria-describedby="revised-count revised-hint revised-error"></textarea>
+          <p class="help" id="revised-count">0 / 600 characters</p>
+          <p class="help" id="revised-hint" hidden>You changed the text. Use "Save my edit" to keep your changes; "Accept" keeps ORYN's wording.</p>
+          <p class="field-error" id="revised-error"></p>
+        </div>
+        <p class="help" id="wording-source"></p>
+        <div class="actions">
+          <button type="button" id="review-accept" class="btn btn-primary">Accept</button>
+          <button type="button" id="review-edit" class="btn btn-secondary">Save my edit</button>
+          <button type="button" id="review-reject" class="btn btn-danger">Reject</button>
+        </div>
+      </section>
+
+      <div class="actions actions-end">
+        <button type="button" class="btn btn-link start-over">Start over</button>
+      </div>
+    </section>
+
+    <!-- 5. Updated guide -->
+    <section id="screen-guide" class="screen" aria-labelledby="guide-title" hidden>
+      <h1 id="guide-title" tabindex="-1">Updated guide</h1>
+      <div id="guide-accepted">
+        <p class="label">Updated step</p>
+        <p class="accepted-text" id="guide-text"></p>
+        <p class="label">Original step</p>
+        <p class="original" id="guide-original"></p>
+        <div class="actions">
+          <a id="download-html" class="btn btn-primary" href="#" download>Download HTML guide</a>
+          <a id="download-json" class="btn btn-secondary" href="#" download>Download JSON</a>
+        </div>
+        <p class="help">Tip: open the HTML file in your browser and use Print to save it as a PDF.</p>
+      </div>
+      <div id="guide-rejected" hidden>
+        <p class="lead">You rejected the suggested step, so there is nothing to export. You can review it again or start over with other screenshots.</p>
+        <div class="actions">
+          <button type="button" id="review-again" class="btn btn-secondary">Review again</button>
+        </div>
+      </div>
+      <div class="actions">
+        <button type="button" class="btn btn-secondary start-over">Start over</button>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <p>ORYN only suggests controls it can read in your screenshots. A person always decides the final step.</p>
+    </div>
+  </footer>
+</body>
+</html>
