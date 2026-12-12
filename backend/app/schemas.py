@@ -123,6 +123,12 @@ class ImageInfo(BaseModel):
     url: str
 
 
+class HistoryEvent(BaseModel):
+    at: str
+    event: str
+    detail: str = ""
+
+
 class AnalysisResult(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
@@ -141,9 +147,44 @@ class AnalysisResult(BaseModel):
     revised_step: RevisedStep
     notices: list[str] = Field(default_factory=list)
     prepared_example: str | None = None
+    guide_id: str | None = None
+    history: list[HistoryEvent] = Field(default_factory=list)
 
 
 # ---- requests ---------------------------------------------------------------------------------
+
+class GuideStepSummary(BaseModel):
+    number: int
+    session_id: str
+    original_text: str
+    proposed_text: str | None
+    accepted_text: str | None
+    review_status: str
+    needs_input: bool
+    reuses_previous_screenshots: bool
+
+
+class GuideResult(BaseModel):
+    guide_id: str
+    title: str
+    created_at: str
+    expires_at: str
+    steps: list[GuideStepSummary]
+    approved_count: int
+    max_steps: int
+    prepared_example: str | None = None
+
+
+class CreateGuideRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    title: str = Field(default="", max_length=120)
+
+
+class MoveStepRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    session_id: str = Field(max_length=40)
+    direction: Literal["up", "down"]
+
 
 class ChooseRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")

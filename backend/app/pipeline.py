@@ -3,6 +3,7 @@ reasoning) -> revised step. Pure function of its inputs; storage lives in sessio
 
 from __future__ import annotations
 
+import hashlib
 from dataclasses import dataclass, field
 
 from pydantic import ValidationError
@@ -23,6 +24,19 @@ from .schemas import (
     StepClause,
 )
 from .text import text_similarity
+
+_OCR_CACHE: dict[tuple[str, str], list] = {}
+_OCR_CACHE_MAX = 32
+
+
+def _read(engine, img: LoadedImage) -> list:
+    """OCR with a small in-memory cache, so steps that reuse a screenshot are fast."""
+    key = (engine.name, hashlib.sha256(img.png_bytes).hexdigest())
+    if key not in _OCR_CACHE:
+        if len(_OCR_CACHE) >= _OCR_CACHE_MAX:
+            _OCR_CACHE.pop(next(iter(_OCR_CACHE)))
+        _OCR_CACHE[key] = engine.read(img.image)
+    return _OCR_CACHE[key]
 
 
 class InputError(ValueError):
@@ -104,8 +118,8 @@ def analyze(
                      max_side=settings.max_image_side, label="current")
 
     engine = ocr.get_engine(settings.ocr_engine)
-    old_els = build_elements(engine.read(old.image), old.image, "old")
-    new_els = build_elements(engine.read(new.image), new.image, "new")
+    old_els = build_elements(_read(engine, old), old.image, "old")
+    new_els = build_elements(_read(engine, new), new.image, "new")
     notices: list[str] = []
     if not old_els:
         raise InputError("ORYN could not read any text in the old screenshot. Try a sharper, "

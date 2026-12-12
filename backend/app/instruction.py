@@ -10,7 +10,8 @@ from .text import squash, text_similarity, words
 
 _SPLIT = re.compile(
     r"\s*(?:,\s*(?:and\s+)?then\s+|\band\s+then\s+|\bthen\s+|;\s*|\s+>\s+|\s*→\s*"
-    r"|\.\s+(?=[A-Z]))",
+    r"|\.\s+(?=[A-Z])"
+    r"|,?\s+and\s+(?=(?:click|select|open|tap|choose|press|go to|navigate to|pick)\b))",
     flags=re.IGNORECASE,
 )
 VERBS = ("click", "select", "open", "tap", "choose", "press", "go to", "navigate to", "pick")

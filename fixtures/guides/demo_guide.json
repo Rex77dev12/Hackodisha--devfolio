@@ -1,0 +1,10 @@
+{
+  "id": "demo_guide",
+  "title": "Kettle Studio help: change your plan and profile",
+  "pair": "demo_settings_billing",
+  "steps": [
+    "Click the Settings gear in the top-right corner, then select Billing.",
+    "Open the Settings menu and choose Profile.",
+    "Click Security to turn on two-step sign-in."
+  ]
+}

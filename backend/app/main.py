@@ -13,18 +13,23 @@ from fastapi.staticfiles import StaticFiles
 
 from . import ocr
 from .config import get_settings
-from .export import NotApproved, to_html, to_json
+from .export import NotApproved, guide_html, guide_json, to_html, to_json
 from .imaging import ImageValidationError
 from .mapping import MISSING_MESSAGE
 from .pipeline import InputError, analyze
 from .schemas import (
     AnalysisResult,
     ChooseRequest,
+    CreateGuideRequest,
     EngineInfo,
+    GuideResult,
+    GuideStepSummary,
+    HistoryEvent,
     ImageInfo,
+    MoveStepRequest,
     ReviewRequest,
 )
-from .sessions import GuideSession, SessionStore
+from .sessions import MAX_GUIDE_STEPS, Guide, GuideSession, SessionStore, iso
 from .text import text_similarity
 from .vision import available as vision_available
 
@@ -33,7 +38,9 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent.parent
 FRONTEND = ROOT / "frontend"
 FIXTURES = ROOT / "fixtures" / "pairs"
+GUIDE_FIXTURES = ROOT / "fixtures" / "guides"
 DEMO_CASE = "demo_settings_billing"
+PREPARED_TITLE_MARK = "Example: "
 PREPARED_NOTE = ("Prepared example: these screenshots show a fictional app drawn for this demo. "
                  "The analysis itself runs live on them.")
 
@@ -93,7 +100,36 @@ def result_for(s: GuideSession) -> AnalysisResult:
         redesign_detected=a.redesign, clauses=a.step_clauses(), mappings=a.mappings,
         revised_step=a.revised, notices=a.notices,
         prepared_example=PREPARED_NOTE if s.history and s.history[0].get("example") else None,
+        guide_id=s.guide_id,
+        history=[HistoryEvent(at=h["at"], event=h["event"], detail=h.get("detail", ""))
+                 for h in s.history],
     )
+
+
+def guide_result(g: Guide) -> GuideResult:
+    steps = store.guide_steps(g)
+    out, prev = [], None
+    for i, s in enumerate(steps, start=1):
+        r = s.analysis.revised
+        pair = (s.analysis.old.png_bytes, s.analysis.new.png_bytes)
+        out.append(GuideStepSummary(
+            number=i, session_id=s.id, original_text=r.original_text,
+            proposed_text=r.proposed_text, accepted_text=r.accepted_text,
+            review_status=r.review_status, needs_input=r.needs_input,
+            reuses_previous_screenshots=pair == prev))
+        prev = pair
+    return GuideResult(
+        guide_id=g.id, title=g.title, created_at=iso(g.created), expires_at=iso(g.expires),
+        steps=out, approved_count=sum(x.review_status in ("accepted", "edited") for x in out),
+        max_steps=MAX_GUIDE_STEPS,
+        prepared_example=PREPARED_NOTE if g.title.startswith(PREPARED_TITLE_MARK) else None)
+
+
+def _guide(gid: str) -> Guide:
+    g = store.get_guide(gid)
+    if g is None:
+        raise HTTPException(404, "This guide has expired or was deleted. Start a new one.")
+    return g
 
 
 # ---- API ---------------------------------------------------------------------------------------
@@ -118,7 +154,12 @@ async def _read_limited(f: UploadFile) -> bytes:
     return data
 
 
-def _run(old: bytes, new: bytes, instruction: str, use_vision: bool, example: bool = False):
+def _run(old: bytes, new: bytes, instruction: str, use_vision: bool, example: bool = False,
+         guide_id: str | None = None):
+    if guide_id:
+        g = _guide(guide_id)
+        if len(g.step_ids) >= MAX_GUIDE_STEPS:
+            return _error(400, f"A guide can hold up to {MAX_GUIDE_STEPS} steps.")
     t0 = time.perf_counter()
     try:
         analysis = analyze(old, new, instruction, settings, use_vision=use_vision)
@@ -126,7 +167,7 @@ def _run(old: bytes, new: bytes, instruction: str, use_vision: bool, example: bo
         return _error(400, str(exc))
     except ocr.OcrUnavailable:
         return _error(503, "Text recognition is not installed on this server.")
-    s = store.create(analysis)
+    s = store.create(analysis, guide_id=guide_id)
     if example:
         s.history[0]["example"] = True
     log.info("compare done in %.2fs, %d mappings", time.perf_counter() - t0, len(analysis.mappings))
@@ -135,13 +176,25 @@ def _run(old: bytes, new: bytes, instruction: str, use_vision: bool, example: bo
 
 @app.post("/api/compare", response_model=AnalysisResult)
 async def compare(
-    old_image: UploadFile = File(...),
-    new_image: UploadFile = File(...),
     instruction: str = Form(..., max_length=2000),
+    old_image: UploadFile | None = File(None),
+    new_image: UploadFile | None = File(None),
     use_vision: bool = Form(False),
+    guide_id: str | None = Form(None, max_length=40),
+    reuse_images_from: str | None = Form(None, max_length=40),
 ):
-    return _run(await _read_limited(old_image), await _read_limited(new_image), instruction,
-                use_vision)
+    """Compare one step. With reuse_images_from, a missing screenshot is taken from that
+    earlier step, so a guide's next step can use the same screens."""
+    prev = _session(reuse_images_from) if reuse_images_from else None
+    old = await _read_limited(old_image) if old_image else None
+    new = await _read_limited(new_image) if new_image else None
+    if old is None and prev:
+        old = prev.analysis.old.png_bytes
+    if new is None and prev:
+        new = prev.analysis.new.png_bytes
+    if old is None or new is None:
+        return _error(400, "Add both screenshots: the old one and the current one.")
+    return _run(old, new, instruction, use_vision, guide_id=guide_id or None)
 
 
 def _examples() -> list[dict]:
@@ -162,7 +215,7 @@ def _examples() -> list[dict]:
 
 @app.get("/api/examples")
 def examples():
-    return {"examples": _examples(), "note": PREPARED_NOTE}
+    return {"examples": _examples(), "guides": _guide_examples(), "note": PREPARED_NOTE}
 
 
 def _example_dir(case_id: str) -> Path:
@@ -180,11 +233,36 @@ def example_image(case_id: str, which: str):
 
 
 @app.post("/api/examples/{case_id}/compare", response_model=AnalysisResult)
-def compare_example(case_id: str, use_vision: bool = False):
+def compare_example(case_id: str, use_vision: bool = False, guide_id: str | None = None):
     d = _example_dir(case_id)
     c = json.loads((d / "case.json").read_text(encoding="utf-8"))
     return _run((d / "old.png").read_bytes(), (d / "new.png").read_bytes(), c["instruction"],
-                use_vision, example=True)
+                use_vision, example=True, guide_id=guide_id)
+
+
+def _guide_examples() -> list[dict]:
+    out = []
+    if GUIDE_FIXTURES.is_dir():
+        for f in sorted(GUIDE_FIXTURES.glob("*.json")):
+            c = json.loads(f.read_text(encoding="utf-8"))
+            out.append({"id": f.stem, "title": c["title"], "steps": c["steps"],
+                        "pair": c["pair"]})
+    return out
+
+
+@app.post("/api/examples/guides/{guide_example}", response_model=GuideResult)
+def run_guide_example(guide_example: str):
+    ex = next((e for e in _guide_examples() if e["id"] == guide_example), None)
+    if ex is None:
+        raise HTTPException(404, "No such example.")
+    d = _example_dir(ex["pair"])
+    old, new = (d / "old.png").read_bytes(), (d / "new.png").read_bytes()
+    g = store.create_guide(PREPARED_TITLE_MARK + ex["title"])
+    for step in ex["steps"]:
+        r = _run(old, new, step, False, example=True, guide_id=g.id)
+        if isinstance(r, JSONResponse):
+            return r
+    return guide_result(g)
 
 
 @app.get("/api/sessions/{sid}", response_model=AnalysisResult)
@@ -282,6 +360,66 @@ def export_json(sid: str):
         raise HTTPException(409, str(exc)) from exc
     return Response(body, media_type="application/json", headers={
         "Content-Disposition": 'attachment; filename="oryn-updated-step.json"'})
+
+
+# ---- guides (several steps) ------------------------------------------------------------------
+
+@app.post("/api/guides", response_model=GuideResult)
+def create_guide(body: CreateGuideRequest):
+    title = " ".join(body.title.split())
+    title = title.removeprefix(PREPARED_TITLE_MARK)
+    return guide_result(store.create_guide(title or "Updated guide"))
+
+
+@app.get("/api/guides/{gid}", response_model=GuideResult)
+def get_guide(gid: str):
+    return guide_result(_guide(gid))
+
+
+@app.post("/api/guides/{gid}/move", response_model=GuideResult)
+def move_step(gid: str, body: MoveStepRequest):
+    g = _guide(gid)
+    if not store.move_step(gid, body.session_id, -1 if body.direction == "up" else 1):
+        raise HTTPException(404, "That step is not in this guide.")
+    return guide_result(g)
+
+
+@app.delete("/api/guides/{gid}/steps/{sid}", response_model=GuideResult)
+def remove_step(gid: str, sid: str):
+    g = _guide(gid)
+    if sid not in g.step_ids:
+        raise HTTPException(404, "That step is not in this guide.")
+    store.delete(sid)
+    return guide_result(g)
+
+
+@app.get("/api/guides/{gid}/export.html")
+def export_guide_html(gid: str):
+    g = _guide(gid)
+    try:
+        body = guide_html(g, store.guide_steps(g))
+    except NotApproved as exc:
+        raise HTTPException(409, str(exc)) from exc
+    return HTMLResponse(body, headers={
+        "Content-Disposition": 'attachment; filename="oryn-updated-guide.html"',
+        "Content-Security-Policy": "default-src 'none'; img-src data:; style-src 'unsafe-inline'",
+    })
+
+
+@app.get("/api/guides/{gid}/export.json")
+def export_guide_json(gid: str):
+    g = _guide(gid)
+    try:
+        body = guide_json(g, store.guide_steps(g))
+    except NotApproved as exc:
+        raise HTTPException(409, str(exc)) from exc
+    return Response(body, media_type="application/json", headers={
+        "Content-Disposition": 'attachment; filename="oryn-updated-guide.json"'})
+
+
+@app.delete("/api/guides/{gid}")
+def delete_guide(gid: str):
+    return {"deleted": store.delete_guide(gid)}
 
 
 @app.delete("/api/sessions/{sid}")
