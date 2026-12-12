@@ -1,0 +1,61 @@
+# Architecture
+
+```
+hackodisha-oryn/
+  backend/app/
+    main.py         HTTP API, security headers, serves the frontend
+    pipeline.py     runs one comparison from bytes to result
+    imaging.py      upload checks, re-encoding, pixel diff
+    ocr.py          RapidOCR (default) or Tesseract
+    text.py         OCR clean-up, similarity, synonym groups
+    layout.py       element types, region phrases, menus and their openers
+    instruction.py  splits the step and finds the controls it names
+    mapping.py      candidate scoring, change type and confidence rules
+    rewrite.py      writes the revised step from what was found
+    vision.py       optional Claude vision second opinion and its guardrails
+    sessions.py     in-memory sessions with expiry
+    export.py       HTML and JSON export, only after approval
+    schemas.py      every request and response shape (Pydantic)
+  frontend/         index.html, app.js, styles.css (no build step)
+  fixtures/pairs/   six synthetic screenshot pairs with expected results
+  scripts/          make_fixtures.py, run_eval.py
+```
+
+## Scoring
+
+For each current label ORYN computes, from 0 to 1:
+
+- **text**: same label (after removing case, spaces and punctuation) is 1; one label inside the
+  other gets partial credit; otherwise a character-level ratio.
+- **synonym**: overlap of synonym groups (Billing and "Plans & payments" share the billing group).
+- **position**: how close the two boxes are, as a share of the screen.
+- **context**: how many neighbouring labels the two controls share.
+- **type**: same element type (menu item, toolbar item, button…).
+
+Only labels with `max(text, 0.82 × synonym) ≥ 0.5` become candidates. The score is
+0.6 × lexical + 0.15 × context + 0.15 × position + 0.1 × type. When the layout changed a lot
+(fewer than 30% of old labels are still in place and the screen changed a lot), position is
+dropped and context counts more.
+
+## Confidence rules
+
+| Situation | Change type | Confidence |
+|---|---|---|
+| No candidate | missing | No match |
+| Two candidates nearly tied, or two exact matches | uncertain | Low (reviewer chooses) |
+| Same label, clearly read, no close rival | unchanged or moved | High |
+| Same label but blurry OCR or a near-exact rival | unchanged or moved | Medium |
+| Different label, strong synonym or text match, supported by position or neighbours (or a redesign) | renamed | Medium |
+| Different label, weaker support | renamed | Low |
+| Step's first control opened a menu; the next control now lives in a menu opened by something else | replaced | Medium if the menu item's match is Medium or better |
+| Claude vision agrees or disagrees | as merged | never above Medium unless the deterministic result was already High |
+
+## Claude vision guardrails
+
+- Off unless the server has a key and the user ticks the box.
+- Structured output with a strict JSON schema; validated again with Pydantic.
+- The model may only refer to OCR element ids it was given; unknown ids are dropped.
+- Its wording is used only if every quoted control in it is on the current screen; otherwise
+  ORYN keeps its own wording and says so.
+- Refusals, timeouts, network errors and invalid output all fall back to the deterministic result,
+  with a note in the interface.
