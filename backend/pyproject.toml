@@ -1,0 +1,45 @@
+[project]
+name = "oryn-backend"
+version = "0.1.0"
+description = "ORYN, the Interface Time Machine: update tutorial steps when an interface changes (HackOdisha 6.0 prototype)"
+requires-python = ">=3.11,<3.14"
+license = { text = "MIT" }
+dependencies = [
+    "fastapi>=0.115",
+    "uvicorn>=0.30",
+    "python-multipart>=0.0.9",
+    "pydantic>=2.8",
+    "pillow>=10.4",
+    "numpy>=1.26",
+    "rapidocr-onnxruntime>=1.3.24",
+]
+
+[project.optional-dependencies]
+# Optional: Claude vision reasoning. Without it ORYN runs fully on the deterministic path.
+vision = ["anthropic>=0.70"]
+# Optional: Tesseract as a second OCR engine (needs the tesseract program installed).
+tesseract = ["pytesseract>=0.3.10"]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.2",
+    "httpx>=0.27",
+    "ruff>=0.6",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["app"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+
+[tool.ruff]
+line-length = 100
+
+[tool.ruff.lint.per-file-ignores]
+"app/main.py" = ["B008"]  # FastAPI's File()/Form() defaults are the intended style
