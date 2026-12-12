@@ -1,0 +1,21 @@
+{
+  "name": "ambiguous_match",
+  "title": "Ambiguous: two Share buttons now",
+  "kind": "test",
+  "instruction": "Click Share.",
+  "expected": [
+    {
+      "old": "Share",
+      "new": null,
+      "types": [
+        "uncertain"
+      ],
+      "confidence": [
+        "Low"
+      ],
+      "min_candidates": 2
+    }
+  ],
+  "revised_must_include": [],
+  "notes": "Several plausible candidates. ORYN must ask, not pick."
+}

@@ -1,0 +1,20 @@
+{
+  "name": "removed_control",
+  "title": "Removed: Archive has no equivalent",
+  "kind": "test",
+  "instruction": "Click Archive to hide old projects.",
+  "expected": [
+    {
+      "old": "Archive",
+      "new": null,
+      "types": [
+        "missing"
+      ],
+      "confidence": [
+        "No match"
+      ]
+    }
+  ],
+  "revised_must_include": [],
+  "notes": "No defensible replacement is visible. ORYN must not invent one."
+}

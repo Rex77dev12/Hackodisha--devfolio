@@ -1,0 +1,22 @@
+{
+  "name": "moved_control",
+  "title": "Moved: Export left the toolbar for the sidebar",
+  "kind": "test",
+  "instruction": "Click Export in the top toolbar.",
+  "expected": [
+    {
+      "old": "Export",
+      "new": "Export",
+      "types": [
+        "moved"
+      ],
+      "confidence": [
+        "High"
+      ]
+    }
+  ],
+  "revised_must_include": [
+    "Export"
+  ],
+  "notes": "Same label, different position."
+}

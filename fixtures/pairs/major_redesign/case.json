@@ -1,0 +1,24 @@
+{
+  "name": "major_redesign",
+  "title": "Major redesign: top navigation replaced by a dark sidebar",
+  "kind": "test",
+  "instruction": "Open Reports from the top navigation.",
+  "expected": [
+    {
+      "old": "Reports",
+      "new": "Analytics",
+      "types": [
+        "renamed",
+        "replaced"
+      ],
+      "confidence_not": [
+        "High"
+      ]
+    }
+  ],
+  "revised_must_include": [
+    "Analytics"
+  ],
+  "expect_redesign_notice": true,
+  "notes": "Layout changed substantially; positions are not trustworthy evidence."
+}

@@ -1,0 +1,22 @@
+{
+  "name": "renamed_control",
+  "title": "Renamed: Log out became Sign out",
+  "kind": "test",
+  "instruction": "Click Log out at the bottom of the sidebar.",
+  "expected": [
+    {
+      "old": "Log out",
+      "new": "Sign out",
+      "types": [
+        "renamed"
+      ],
+      "confidence_not": [
+        "No match"
+      ]
+    }
+  ],
+  "revised_must_include": [
+    "Sign out"
+  ],
+  "notes": "Same function and place, different label."
+}
