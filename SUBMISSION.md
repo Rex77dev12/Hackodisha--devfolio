@@ -48,5 +48,8 @@ honest instead of making every answer look certain.
 
 **AI disclosure:** built with help from Claude Code. No code reused from earlier projects.
 
-**Links to fill in:** demo video URL, repository URL (see RULES.md about access), screenshots of
+**Repository:** https://github.com/Rex77dev12/Hackodisha--devfolio (private for now, see RULES.md
+about access).
+
+**Links to fill in:** demo video URL, screenshots of
 the interface, team members.

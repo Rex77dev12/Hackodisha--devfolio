@@ -1,7 +1,7 @@
 # Architecture
 
 ```
-hackodisha-oryn/
+Hackodisha--devfolio/
   backend/app/
     main.py         HTTP API, security headers, serves the frontend
     pipeline.py     runs one comparison from bytes to result

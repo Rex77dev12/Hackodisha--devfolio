@@ -120,7 +120,8 @@ flowchart LR
 Needs Python 3.11+ and [uv](https://docs.astral.sh/uv/). Works on a normal laptop, no GPU.
 
 ```
-cd hackodisha-oryn
+git clone https://github.com/Rex77dev12/Hackodisha--devfolio.git
+cd Hackodisha--devfolio
 make install      # uv sync in backend/ (about 470 MB, mostly OCR and OpenCV)
 make run          # http://127.0.0.1:8000
 ```

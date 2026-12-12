@@ -24,9 +24,10 @@ current version; this is a summary, not the rules.
 ## Open items for the team
 
 1. **Submission deadline time.** The pasted page did not give the exact hour. Check Devfolio.
-2. **Repository access.** This code is in the private `Hackathons` repository, which also holds
-   other projects. Judges need to open it. Options: make a separate public repository with just
-   this folder, or share access. The team decides; nothing has been made public.
+2. **Repository access.** ORYN now has its own repository,
+   https://github.com/Rex77dev12/Hackodisha--devfolio, with its full commit history. It is
+   **private**, so judges cannot open it yet. Make it public or give them access; the team
+   decides.
 3. **Team members** on Devfolio and in the README.
 4. **Demo video** (record the three-minute script in DEMO_SCRIPT.md) and screenshots of the real
    interface for the Devfolio page.

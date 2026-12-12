@@ -13,7 +13,7 @@ Words used here:
 
 ## 1. Start the server
 
-1.1 Open a terminal in the `hackodisha-oryn` folder and run `make install`.
+1.1 Get the code with `git clone https://github.com/Rex77dev12/Hackodisha--devfolio.git`, open a terminal in the `Hackodisha--devfolio` folder, and run `make install`.
 - Good: it finishes without a red error. The first time it downloads about 470 MB, so it can take several minutes.
 - Bad: it stops with an error. Copy the last 20 lines of the error.
 

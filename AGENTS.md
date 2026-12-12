@@ -1,7 +1,7 @@
 # Notes for coding agents working on ORYN
 
-- Everything for this project lives in this folder (`hackodisha-oryn/`). Do not change files
-  outside it.
+- This repository holds only ORYN. Its history was carried over from the `hackodisha-oryn`
+  folder of the team's private Hackathons repository, where it was first built.
 - Backend: Python 3.11+, FastAPI, managed with uv in `backend/`. Frontend: plain HTML, CSS and
   JS in `frontend/`, no build step. The page's Content-Security-Policy forbids inline scripts and
   styles, and the JS must build DOM with `textContent`, never `innerHTML` with data.
