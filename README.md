@@ -103,7 +103,7 @@ flowchart LR
 
 | Implemented and tested | Planned, not built |
 |---|---|
-| Upload of two screenshots and one step, with validation | Whole guides with many steps and screenshots at once |
+| Upload of two screenshots and one step, with validation | Comparing a whole guide in one upload (steps are added one at a time) |
 | OCR, element typing, region phrases, menu detection | Reading icon-only controls without Claude vision |
 | Moved, renamed, replaced, missing, uncertain detection with rule-based confidence | Learning synonyms from accepted edits |
 | Menu-opener mapping (gear → profile avatar) | Capturing the current screenshot automatically from a URL |
@@ -111,7 +111,9 @@ flowchart LR
 | Reviewer can pick a different candidate or say none matches | Accounts, teams, saved history |
 | Accept, edit, reject; export to HTML (print to PDF) and JSON | Hosted deployment |
 | Optional Claude vision second opinion with guardrails (tested with a fake client only) | Tested live against the Claude API |
-| Six synthetic test pairs, 34 automated tests, a baseline comparison | Evaluation on real product screenshots |
+| Guides of up to 20 steps: reorder, remove, reuse the previous step's screenshots, one export for the whole guide | Evaluation on real product screenshots |
+| Change history for each step, shown on screen and in exports; Print or save as PDF button | |
+| Six synthetic test pairs, a 3-step example guide, 39 automated tests, a baseline comparison | |
 
 ## Run it locally
 
@@ -132,9 +134,11 @@ put your key in `ANTHROPIC_API_KEY`, and start the server with that environment 
 Other commands: `make test`, `make lint`, `make eval` (writes [docs/eval_results.md](docs/eval_results.md)),
 `make fixtures` (redraws the demo screenshots).
 
+For hands-on testing in a browser, follow [TEST_SHEET.md](TEST_SHEET.md).
+
 ## Testing and evaluation
 
-- 34 automated tests (`make test`): image validation and metadata stripping, OCR clean-up,
+- 39 automated tests (`make test`): image validation and metadata stripping, OCR clean-up,
   every fixture pair's expected mapping and confidence, the exact missing-control message, no
   export before approval, the reviewer's choose/accept/edit/reject flow over HTTP, error
   messages for bad uploads, the vision guardrails (with a fake client: invented ids, invented

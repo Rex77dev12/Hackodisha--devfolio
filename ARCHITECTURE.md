@@ -13,13 +13,26 @@ hackodisha-oryn/
     mapping.py      candidate scoring, change type and confidence rules
     rewrite.py      writes the revised step from what was found
     vision.py       optional Claude vision second opinion and its guardrails
-    sessions.py     in-memory sessions with expiry
-    export.py       HTML and JSON export, only after approval
+    sessions.py     in-memory sessions and guides with expiry, change history
+    export.py       HTML and JSON export for one step or a guide, only after approval
     schemas.py      every request and response shape (Pydantic)
   frontend/         index.html, app.js, styles.css (no build step)
   fixtures/pairs/   six synthetic screenshot pairs with expected results
+  fixtures/guides/  a 3-step example guide built on the demo pair
   scripts/          make_fixtures.py, run_eval.py
 ```
+
+## Guides
+
+A guide is an ordered list of step sessions (up to 20), kept in memory with the same expiry as
+a step. Each step is compared on its own. A step can reuse the screenshots of the step before
+it, so several steps on the same screens need only one upload. Reading the text in a screenshot
+is the slow part, so results are cached by a hash of the image (last 32 images), which makes a
+reused screenshot near instant. The guide export shows each screenshot pair once; steps nobody
+approved keep their original wording, marked as not reviewed.
+
+Every step records a short history (compared, picked a match, accepted, edited, rejected, with
+times in UTC). It is shown on the review screen and in both exports.
 
 ## Scoring
 

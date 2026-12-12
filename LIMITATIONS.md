@@ -11,8 +11,9 @@ Plainly, so judges and users know where ORYN stops.
   client, never live.
 - **Synonyms are a hand-written English list** (about 20 groups such as Billing ≈ Plans &
   payments). A rename outside the list gets Low confidence or is reported missing.
-- **One step, one pair of screenshots.** A whole guide, or a step whose new path needs a
-  screenshot of an opened menu that the user did not provide, is out of scope.
+- **Guides are built one step at a time.** There is no "upload the whole guide" button, and a
+  guide holds at most 20 steps. A step whose new path needs a screenshot of an opened menu that
+  the user did not provide is out of scope.
 - **The menu-opener rule** works when the opened menu is visible in the current screenshot. If
   the screenshot shows the closed menu, ORYN cannot see what is inside it.
 - **Confidence labels are rules, not calibrated probabilities.** "Medium" means "the evidence
@@ -24,3 +25,5 @@ Plainly, so judges and users know where ORYN stops.
   it is meant for one user at a time.
 - **The interface has not been checked in a real browser** by the person who wrote it (no browser
   was available while building). It was checked by tests against the API and by reading the code.
+  This includes the guide screen added later. [TEST_SHEET.md](TEST_SHEET.md) is the checklist for
+  checking it by hand.

@@ -36,9 +36,10 @@ Pydantic, plain HTML/CSS/JavaScript, optional Anthropic Claude API, pytest.
 
 **Implemented:** single-step comparison end to end, six test screenshot pairs (moved, renamed,
 removed, ambiguous, major redesign, and the demo), reviewer choose/accept/edit/reject, HTML and
-JSON export, 34 automated tests, a baseline comparison.
+JSON export, multi-step guides (up to 20 steps, screenshot reuse, one export), change history,
+print to PDF, 39 automated tests, a baseline comparison.
 
-**Planned:** whole guides at once, reading icon-only controls, learning synonyms from accepted
+**Planned:** uploading a whole guide in one go, reading icon-only controls, learning synonyms from accepted
 edits, docs-tool integrations, hosted version.
 
 **Challenges:** OCR glues words together; moves into a menu make the old control simply vanish,

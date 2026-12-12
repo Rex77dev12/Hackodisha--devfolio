@@ -25,10 +25,13 @@ through, both screenshots with the matches marked.
 
 **2:00 to 2:35, honesty.** Run the *Removed: Archive has no equivalent* example: ORYN says the control was not found
 and asks for another screenshot instead of making one up. Run *Ambiguous: two Share buttons now*: ORYN
-asks the reviewer to choose. Mention the tests: 34 automated tests and a baseline that only
+asks the reviewer to choose. Mention the tests: 39 automated tests and a baseline that only
 gets 1 of 7 controls right on our pairs.
 
-**2:35 to 3:00, what's next.** Whole guides at once, icon reading with vision models, learning
+**Optional, if time allows:** press *Try the example guide (3 steps)* to show three steps
+together, the third one honestly flagged as not found, and one download for the whole guide.
+
+**2:35 to 3:00, what's next.** Uploading a whole guide in one go, icon reading with vision models, learning
 from accepted edits, and plugging into docs tools. "ORYN never invents a button. If it is not
 on the screen, it tells you."
 

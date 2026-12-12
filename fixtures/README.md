@@ -13,3 +13,9 @@ real product. Redraw them with `make fixtures`.
 | removed_control | Archive is gone | missing, No match, exact missing-control message |
 | ambiguous_match | "Share" became two buttons, "Share project" and "Share file" | uncertain, Low, reviewer chooses |
 | major_redesign | Top navigation replaced by a sidebar; Reports became Analytics | renamed or replaced, not High, redesign notice |
+
+## Example guide
+
+`guides/demo_guide.json` is a 3-step guide on the demo pair. Steps 1 and 2 get new wording
+(Plans & payments, Your profile). Step 3 asks for Security, which is not on either screenshot,
+so ORYN reports it as not found and asks the reviewer to write it.
