@@ -16,11 +16,23 @@ Hackodisha--devfolio/
     sessions.py     in-memory sessions and guides with expiry, change history
     export.py       HTML and JSON export for one step or a guide, only after approval
     schemas.py      every request and response shape (Pydantic)
-  frontend/         index.html, app.js, styles.css (no build step)
+  frontend/         the page: index.html, styles.css, js/ (no build step, see below)
+  frontend_tests/   unit tests for the page helpers (node --test)
   fixtures/pairs/   six synthetic screenshot pairs with expected results
   fixtures/guides/  a 3-step example guide built on the demo pair
   scripts/          make_fixtures.py, run_eval.py
 ```
+
+## Frontend
+
+Plain ES modules served by the backend. `app.js` runs the screens and the calls to the API,
+`results.js` draws one comparison, `core.js` holds the pure helpers that are unit tested and
+`page.js` the shared state and fetch wrapper. Two optional parts load after the page has been
+painted: `stage/` (the 3D view) and `cursor/`. If either cannot start, the page works without it.
+
+The 3D view takes the same JSON as the rest of the page. Boxes come from `elements`, hatching from
+`changed_regions`, and each chip and thread from one entry in `mappings`. It computes nothing about
+the match itself. [DESIGN.md](DESIGN.md) covers the visual side.
 
 ## Guides
 

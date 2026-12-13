@@ -3,277 +3,358 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>ORYN – update outdated tutorial steps</title>
+  <title>ORYN – find where the button went</title>
+  <meta name="description" content="ORYN compares an old tutorial screenshot with the product today, finds where each control went and drafts a corrected step for you to approve.">
+  <meta name="theme-color" content="#E9ECEF">
+  <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="/static/fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/static/styles.css">
-  <script src="/static/app.js" defer></script>
+  <script type="module" src="/static/js/app.js"></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
 
   <header class="site-header">
-    <div class="wrap header-inner">
-      <button type="button" class="brand" id="brand-home" aria-label="ORYN home">ORYN</button>
-      <p class="tagline">Tutorial step updater</p>
-    </div>
+    <button type="button" class="brand" id="brand-home" aria-label="ORYN home">
+      <span class="mark" aria-hidden="true"></span><span class="brand-name">ORYN</span>
+    </button>
+    <nav class="site-nav" aria-label="Main">
+      <button type="button" id="nav-upload" class="nav-link">New comparison</button>
+      <button type="button" id="nav-guide" class="nav-link" hidden>Back to the guide</button>
+      <button type="button" id="motion-toggle" class="nav-link nav-motion" aria-pressed="true">Motion <span id="motion-state">on</span></button>
+    </nav>
   </header>
 
-  <main id="main" class="wrap">
-    <div id="status" class="status" role="status" aria-live="polite"></div>
-    <div id="error" class="error-box" role="alert" hidden>
-      <p id="error-text"></p>
-      <button type="button" id="error-start-over" class="btn btn-secondary" hidden>Start over</button>
+  <main id="main">
+    <div class="messages">
+      <div id="status" class="status" role="status" aria-live="polite"></div>
+      <div id="error" class="error-box" role="alert" hidden>
+        <p id="error-text"></p>
+        <button type="button" id="error-start-over" class="btn btn-small" hidden>Start over</button>
+      </div>
     </div>
 
     <!-- 1. Landing -->
     <section id="screen-landing" class="screen" aria-labelledby="landing-title">
-      <p class="hero-kicker">Interface time machine</p>
-      <h1 id="landing-title" tabindex="-1">ORYN</h1>
-      <p class="lead">Update outdated software tutorials by comparing an old screenshot with the current interface.</p>
-
-      <div class="then-now" aria-label="What ORYN does, shown with the demo example">
-        <div class="tn-card tn-then">
-          <p class="tn-tag">Then: the old tutorial step</p>
-          <p class="tn-step">Click the Settings gear in the top-right corner, then select Billing.</p>
+      <div class="hero">
+        <div class="stage-host stage-host-hero" id="stage-landing">
+          <div class="ink-pair" aria-hidden="true"><div class="ink ink-then"><img id="hero-old" alt=""></div><div class="ink ink-now"><img id="hero-new" alt=""></div></div>
         </div>
-        <span class="tn-arrow" aria-hidden="true">&rarr;</span>
-        <div class="tn-card tn-now">
-          <p class="tn-tag">Now: ORYN's suggestion</p>
-          <p class="tn-step">Open your profile menu (the "PN" avatar in the top-right corner), then select Plans &amp; payments.</p>
+        <div class="hero-copy">
+          <h1 id="landing-title" tabindex="-1">Find where the <span class="drift" data-text="button">button</span> went</h1>
+          <p class="lead">Software changes and its tutorials fall behind. ORYN compares the old screenshot with today's screen, finds each control the step names, and drafts a corrected step for you to approve.</p>
+          <div class="hero-try">
+            <p class="hero-try-label">This step was written for the old screen:</p>
+            <p class="hero-try-step" id="hero-step">Click the Settings gear in the top-right corner, then select Billing.</p>
+            <div class="actions">
+              <button type="button" id="go-demo" class="btn btn-primary btn-large" data-magnetic>Find the new path</button>
+              <button type="button" id="go-upload" class="btn btn-large">Use my own screenshots</button>
+            </div>
+          </div>
         </div>
+        <ul class="ink-key" aria-label="What the colours mean">
+          <li><span class="swatch swatch-then" aria-hidden="true"></span>Only on the old screen</li>
+          <li><span class="swatch swatch-now" aria-hidden="true"></span>Only on today's screen</li>
+          <li><span class="swatch swatch-both" aria-hidden="true"></span>On both, so nothing changed</li>
+        </ul>
       </div>
-      <p class="tn-note">This is what ORYN suggests for the bundled demo screenshots. Try it yourself with the demo button below.</p>
-      <ul class="change-types" aria-label="Changes ORYN can find">
-        <li>unchanged</li><li>moved</li><li>renamed</li><li>replaced</li><li>missing</li>
-      </ul>
 
-      <h2>How it works</h2>
-      <ol class="steps">
-        <li><strong>Upload</strong> the old tutorial screenshot, a screenshot of the product today, and the old step text.</li>
-        <li><strong>Compare.</strong> ORYN reads the text on both screens and finds where each control in the step went: unchanged, moved, renamed, replaced or missing.</li>
-        <li><strong>Review.</strong> You check the evidence, then accept, edit or reject the suggested step before you download the updated guide.</li>
-      </ol>
+      <section class="cases" aria-labelledby="cases-title">
+        <div class="cases-list-wrap">
+          <h2 id="cases-title">Six ways a screen can change</h2>
+          <p class="section-note">Pick one and ORYN compares it live. The screenshots show a fictional app we drew for testing.</p>
+          <ol id="cases-list" class="cases-list"></ol>
+          <p class="cases-guide">Have more than one step to fix? <button type="button" id="go-demo-guide" class="text-link">Open the example guide with 3 steps</button></p>
+        </div>
+        <div class="cases-view" id="cases-view" aria-hidden="true">
+          <div class="ink-pair" id="cases-pair"><div class="ink ink-then"><img id="case-old" alt=""></div><div class="ink ink-now"><img id="case-new" alt=""></div></div>
+        </div>
+      </section>
 
-      <div class="actions">
-        <button type="button" id="go-upload" class="btn btn-primary">Update a guide</button>
-        <button type="button" id="go-demo" class="btn btn-secondary">Try the demo example</button>
-        <button type="button" id="go-demo-guide" class="btn btn-secondary">Try the example guide (3 steps)</button>
-      </div>
+      <section class="proof" aria-labelledby="proof-title">
+        <div class="proof-copy">
+          <h2 id="proof-title">If a control isn't on the screen, ORYN says so</h2>
+          <p>It only names controls it can read in your current screenshot. When two fit equally well, it asks you to choose. Nothing can be exported until a person approves it.</p>
+          <p>The table compares it with the obvious shortcut: searching the new screen for the old word.</p>
+        </div>
+        <div class="proof-table-wrap" tabindex="0" role="region" aria-labelledby="proof-caption">
+          <table class="proof-table">
+            <caption id="proof-caption">Seven controls from our six test pairs</caption>
+            <thead><tr><th scope="col">Old control</th><th scope="col">What happened to it</th><th scope="col">Word search</th><th scope="col">ORYN</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Settings</th><td>Replaced by the “PN” avatar</td><td class="is-wrong">Wrong</td><td class="is-right">Right</td></tr>
+              <tr><th scope="row">Billing</th><td>Renamed “Plans &amp; payments”</td><td class="is-wrong">Wrong</td><td class="is-right">Right</td></tr>
+              <tr><th scope="row">Reports</th><td>Renamed “Analytics” in a redesign</td><td class="is-wrong">Wrong</td><td class="is-right">Right</td></tr>
+              <tr><th scope="row">Export</th><td>Moved to the sidebar</td><td class="is-wrong">Wrong</td><td class="is-right">Right</td></tr>
+              <tr><th scope="row">Log out</th><td>Renamed “Sign out”</td><td class="is-wrong">Wrong</td><td class="is-right">Right</td></tr>
+              <tr><th scope="row">Share</th><td>Split into two buttons</td><td class="is-wrong">Wrong</td><td class="is-right">Right, it asks you</td></tr>
+              <tr><th scope="row">Archive</th><td>Removed</td><td class="is-right">Right</td><td class="is-right">Right</td></tr>
+            </tbody>
+            <tfoot><tr><th scope="row" colspan="2">Handled correctly</th><td>1 of 7</td><td>7 of 7</td></tr></tfoot>
+          </table>
+          <p class="section-note">We drew these pairs while building the matching rules, so this shows ORYN does what it was designed to do. It is not an accuracy figure for real products.</p>
+        </div>
+      </section>
     </section>
 
-    <!-- 2. Upload workspace -->
-    <section id="screen-upload" class="screen" aria-labelledby="upload-title" hidden>
+    <!-- 2. New comparison -->
+    <section id="screen-upload" class="screen page" aria-labelledby="upload-title" hidden>
       <h1 id="upload-title" tabindex="-1">Compare two screenshots</h1>
-      <p id="ocr-warning" class="notice notice-warn" hidden></p>
+      <p id="ocr-warning" class="notice" hidden></p>
       <p id="guide-bar" class="banner" hidden></p>
 
-      <details id="start-guide-box" class="start-guide">
-        <summary>Updating several steps? Start a guide</summary>
-        <p class="help">A guide keeps up to 20 steps together, so you can download them as one page.</p>
-        <div class="field">
-          <label for="guide-title-input">Guide name</label>
-          <input type="text" id="guide-title-input" maxlength="120" placeholder="For example: Change your plan">
-        </div>
-        <div class="actions">
-          <button type="button" id="start-guide" class="btn btn-secondary">Start the guide</button>
-        </div>
-      </details>
-
       <form id="upload-form" novalidate>
-        <div class="file-grid">
-          <div class="field">
-            <label for="old-image">Old tutorial screenshot</label>
+        <div class="sheets">
+          <div class="sheet sheet-then" id="old-drop">
+            <label for="old-image" class="sheet-label">Then: the screenshot in the tutorial</label>
+            <div class="sheet-face" data-cursor="link" data-cursor-label="Choose a file">
+              <div class="sheet-empty" id="old-empty"><p>Drop the old screenshot here</p></div>
+              <div class="preview" id="old-preview" hidden><img id="old-preview-img" alt="Preview of the old tutorial screenshot"></div>
+            </div>
             <input type="file" id="old-image" name="old_image" accept="image/png,image/jpeg" aria-describedby="old-image-help old-image-error">
             <p class="help" id="old-image-help">PNG or JPEG, up to <span class="max-mb">8</span> MB.</p>
             <p class="field-error" id="old-image-error"></p>
-            <div class="preview" id="old-preview" hidden>
-              <img id="old-preview-img" alt="Preview of the old tutorial screenshot">
-            </div>
           </div>
-          <div class="field">
-            <label for="new-image">Current screenshot</label>
-            <input type="file" id="new-image" name="new_image" accept="image/png,image/jpeg" aria-describedby="new-image-help new-image-error">
-            <p class="help" id="new-image-help">PNG or JPEG, up to <span class="max-mb">8</span> MB.</p>
-            <p class="field-error" id="new-image-error"></p>
-            <div class="preview" id="new-preview" hidden>
-              <img id="new-preview-img" alt="Preview of the current screenshot">
+          <div class="sheet sheet-now" id="new-drop">
+            <label for="new-image" class="sheet-label">Now: the same screen today</label>
+            <div class="sheet-face" data-cursor="link" data-cursor-label="Choose a file">
+              <div class="sheet-empty" id="new-empty"><p>Drop the current screenshot here</p></div>
+              <div class="preview" id="new-preview" hidden><img id="new-preview-img" alt="Preview of the current screenshot"></div>
             </div>
+            <input type="file" id="new-image" name="new_image" accept="image/png,image/jpeg" aria-describedby="new-image-help new-image-error">
+            <p class="help" id="new-image-help">PNG or JPEG, up to <span class="max-mb">8</span> MB. You can also paste with Ctrl+V.</p>
+            <p class="field-error" id="new-image-error"></p>
           </div>
         </div>
 
+        <div class="check" id="reuse-wrap" hidden>
+          <input type="checkbox" id="reuse-shots" name="reuse_shots">
+          <label for="reuse-shots">Use the same screenshots as the previous step</label>
+          <p class="help">Tick this when the next step happens on the same screens. You can then leave both screenshots empty.</p>
+        </div>
+
         <div class="field">
-          <label for="instruction">Old instruction text</label>
-          <textarea id="instruction" name="instruction" rows="3" maxlength="600" aria-describedby="instruction-count instruction-error" placeholder="For example: Click the Settings gear in the top-right corner, then select Billing."></textarea>
+          <label for="instruction">The old step, word for word</label>
+          <textarea id="instruction" class="step-input" name="instruction" rows="2" maxlength="600" aria-describedby="instruction-count instruction-error" placeholder="Click the Settings gear in the top-right corner, then select Billing."></textarea>
           <p class="help" id="instruction-count">0 / 600 characters</p>
           <p class="field-error" id="instruction-error"></p>
         </div>
 
-        <div class="field field-check" id="reuse-wrap" hidden>
-          <input type="checkbox" id="reuse-shots" name="reuse_shots">
-          <label for="reuse-shots">Use the same screenshots as the previous step</label>
-          <p class="help">Tick this when the next step happens on the same screens. You can then leave the file fields empty.</p>
-        </div>
-
-        <div class="field field-check">
-          <input type="checkbox" id="use-vision" name="use_vision">
-          <label for="use-vision">Also ask Claude vision (needs an API key on the server)</label>
-          <p class="help" id="vision-help"></p>
-        </div>
-
-        <p class="privacy" id="privacy-note">Screenshots stay in this server's memory for about 30 minutes and are never saved to disk. Do not upload screenshots with passwords or personal data.</p>
-
-        <div class="actions">
-          <button type="submit" id="compare-btn" class="btn btn-primary">Compare</button>
+        <div class="form-end">
+          <div class="form-end-main">
+            <button type="submit" id="compare-btn" class="btn btn-primary btn-large" data-magnetic>Compare</button>
+            <p class="help" id="privacy-note">Screenshots stay in this server's memory for about 30 minutes and are never saved to disk. Do not upload screenshots with passwords or personal data.</p>
+          </div>
+          <div class="check">
+            <input type="checkbox" id="use-vision" name="use_vision">
+            <label for="use-vision">Also ask Claude vision for a second opinion</label>
+            <p class="help" id="vision-help"></p>
+          </div>
         </div>
       </form>
 
-      <section class="examples" aria-labelledby="examples-title">
-        <h2 id="examples-title">Or try an example pair</h2>
-        <p class="help" id="examples-note"></p>
-        <ul id="examples-list" class="examples-list"></ul>
-        <p id="examples-empty" class="empty" hidden>No examples are available on this server.</p>
-      </section>
+      <div class="upload-more">
+        <details id="start-guide-box" class="fold">
+          <summary>Updating several steps? Start a guide</summary>
+          <p class="help">A guide keeps up to 20 steps together, so you can download them as one page.</p>
+          <div class="field">
+            <label for="guide-title-input">Guide name</label>
+            <input type="text" id="guide-title-input" maxlength="120" placeholder="Change your plan">
+          </div>
+          <button type="button" id="start-guide" class="btn">Start the guide</button>
+        </details>
+
+        <section class="examples" aria-labelledby="examples-title">
+          <h2 id="examples-title">Or try an example pair</h2>
+          <p class="help" id="examples-note"></p>
+          <ul id="examples-list" class="examples-list"></ul>
+          <p id="examples-empty" class="empty" hidden>No examples are available on this server.</p>
+        </section>
+      </div>
     </section>
 
-    <!-- 3 + 4. Comparison and review -->
-    <section id="screen-results" class="screen" aria-labelledby="results-title" hidden>
-      <h1 id="results-title" tabindex="-1">Comparison</h1>
-      <p id="prepared-banner" class="banner" hidden></p>
-      <p id="redesign-notice" class="notice notice-warn" hidden>The layout changed a lot between the two screenshots. Matches are less reliable here, so check each one carefully.</p>
-      <ul id="notices" class="notices" hidden></ul>
+    <!-- 3. Reading: shown while the server compares -->
+    <section id="screen-reading" class="screen reading" aria-labelledby="reading-title" hidden>
+      <div class="stage-host stage-host-full" id="stage-reading">
+        <div class="ink-pair ink-pair-wait" aria-hidden="true"><div class="ink ink-then"><img id="reading-old" alt=""></div><div class="ink ink-now"><img id="reading-new" alt=""></div></div>
+      </div>
+      <div class="reading-copy">
+        <h1 id="reading-title" tabindex="-1">Reading both screens</h1>
+        <p id="reading-step"></p>
+      </div>
+    </section>
 
-      <div class="compare-controls">
-        <input type="checkbox" id="show-changed" checked>
-        <label for="show-changed">Show changed areas</label>
+    <!-- 4. Comparison and review -->
+    <section id="screen-results" class="screen bench" aria-labelledby="results-title" hidden>
+      <div class="bench-head">
+        <h1 id="results-title" tabindex="-1">Comparison</h1>
+        <p id="prepared-banner" class="banner banner-quiet" hidden></p>
+        <p id="redesign-notice" class="notice" hidden>The layout changed a lot between the two screenshots. Matches are less reliable here, so check each one carefully.</p>
+        <ul id="notices" class="notice notices" hidden></ul>
       </div>
 
-      <div class="shots">
-        <figure class="shot-figure">
-          <figcaption>Old tutorial screenshot</figcaption>
-          <div class="shot" id="old-shot">
-            <img id="old-img" alt="Old tutorial screenshot with the controls named in the step outlined">
-            <div class="overlay" id="old-overlay" aria-hidden="true"></div>
+      <div class="bench-stage">
+        <div class="stage-bar">
+          <div class="views" role="group" aria-label="How to show the two screens">
+            <button type="button" class="view-btn" id="view-depth" data-view="depth" aria-pressed="true">In depth</button>
+            <button type="button" class="view-btn" id="view-overlay" data-view="overlay" aria-pressed="false">Overprint</button>
+            <button type="button" class="view-btn" id="view-side" data-view="side" aria-pressed="false">Side by side</button>
           </div>
-          <ol class="legend" id="old-legend" aria-label="Highlighted in the old screenshot"></ol>
-        </figure>
-        <figure class="shot-figure">
-          <figcaption>Current screenshot</figcaption>
-          <div class="shot" id="new-shot">
-            <img id="new-img" alt="Current screenshot with the matching controls outlined">
-            <div class="overlay" id="new-overlay" aria-hidden="true"></div>
+          <div class="stage-options">
+            <label class="opt"><input type="checkbox" id="show-changed" checked> Changed areas</label>
+            <label class="opt" id="ink-opt"><input type="checkbox" id="true-colour"> Real colours</label>
+            <button type="button" id="reset-view" class="text-link">Reset view</button>
           </div>
-          <ol class="legend" id="new-legend" aria-label="Highlighted in the current screenshot"></ol>
-        </figure>
-      </div>
-      <section class="scrub-wrap" id="scrub-wrap" aria-labelledby="scrub-title" hidden>
-        <h2 id="scrub-title">Scrub between then and now</h2>
-        <p class="help">Drag the slider to wipe from the old screenshot to the current one. If the two screenshots are different sizes, they will not line up exactly.</p>
-        <div class="scrub" id="scrub">
-          <img id="scrub-new" alt="Current screenshot">
-          <img id="scrub-old" class="scrub-old" alt="Old tutorial screenshot, shown over the current one up to the slider">
-          <div class="scrub-line" id="scrub-line" aria-hidden="true"></div>
         </div>
-        <div class="scrub-controls">
-          <span class="then" aria-hidden="true">Then</span>
-          <input type="range" id="scrub-range" min="0" max="100" value="50" aria-label="How much of the old screenshot to show, in percent">
-          <span class="now" aria-hidden="true">Now</span>
+
+        <div class="stage-view" id="stage-view">
+          <div class="stage-host stage-host-bench" id="stage-results" tabindex="0" role="group" aria-label="3D view of both screenshots. Arrow keys turn it. The same information is in the findings list."></div>
+          <p class="stage-caption" id="stage-caption" aria-hidden="true"></p>
+          <button type="button" id="skip-reveal" class="btn btn-small stage-skip" hidden>Skip</button>
         </div>
-      </section>
 
-      <p class="help key">Key: solid outline = control named in the step (old) or the chosen match (current); dotted outline with "?" = a possible match still to confirm; faint dashed box = area that changed visually.</p>
-      <p id="regions-note" class="help"></p>
-      <p id="engine-info" class="engine"></p>
+        <div class="time" id="time-row">
+          <label for="time-range" class="time-then">Then</label>
+          <input type="range" id="time-range" min="0" max="100" value="100" aria-label="Move between the old screen and the current one" aria-valuetext="Now">
+          <span class="time-now" aria-hidden="true">Now</span>
+        </div>
 
-      <h2 id="review-title">Review suggestions</h2>
-      <p class="help">Confidence labels (High, Medium, Low, No match) come from fixed rules about the evidence. They are not probabilities.</p>
-      <div id="clauses-wrap" hidden>
-        <h3>How ORYN split the step</h3>
-        <ol id="clauses" class="clauses"></ol>
+        <div class="flat" id="flat-view" hidden>
+          <div class="shots">
+            <figure class="shot-figure shot-then">
+              <figcaption>Then: the tutorial's screen</figcaption>
+              <div class="shot" id="old-shot" data-cursor="lens">
+                <img id="old-img" alt="Old tutorial screenshot with the controls named in the step outlined">
+                <div class="overlay" id="old-overlay" aria-hidden="true"></div>
+              </div>
+              <ol class="legend" id="old-legend" aria-label="Highlighted in the old screenshot"></ol>
+            </figure>
+            <figure class="shot-figure shot-now">
+              <figcaption>Now: the current screen</figcaption>
+              <div class="shot" id="new-shot" data-cursor="lens">
+                <img id="new-img" alt="Current screenshot with the matching controls outlined">
+                <div class="overlay" id="new-overlay" aria-hidden="true"></div>
+              </div>
+              <ol class="legend" id="new-legend" aria-label="Highlighted in the current screenshot"></ol>
+            </figure>
+          </div>
+          <section class="scrub-wrap" id="scrub-wrap" aria-labelledby="scrub-title" hidden>
+            <h2 id="scrub-title">Wipe from then to now</h2>
+            <p class="help">If the two screenshots are different sizes, they will not line up exactly.</p>
+            <div class="scrub" id="scrub">
+              <img id="scrub-new" alt="Current screenshot">
+              <img id="scrub-old" class="scrub-old" alt="Old tutorial screenshot, shown over the current one up to the slider">
+              <div class="scrub-line" id="scrub-line" aria-hidden="true"></div>
+            </div>
+            <div class="time">
+              <label for="scrub-range" class="time-then">Then</label>
+              <input type="range" id="scrub-range" min="0" max="100" value="50" aria-label="Wipe from the old screenshot to the current one">
+              <span class="time-now" aria-hidden="true">Now</span>
+            </div>
+          </section>
+          <p class="help">Solid outline: the control the step names, or its match. Dotted outline with “?”: a possible match to confirm. Hatched: an area that changed.</p>
+        </div>
       </div>
-      <p id="mappings-empty" class="empty" hidden>ORYN could not link any part of the step to a control in the old screenshot. You can still write the updated step yourself below.</p>
-      <div id="mapping-cards" class="cards"></div>
 
-      <details id="history-box" class="history" hidden>
-        <summary>Change history for this step</summary>
-        <ol id="history-list"></ol>
-      </details>
-
-      <section class="revised" aria-labelledby="revised-title">
-        <h2 id="revised-title">Revised step</h2>
-        <p class="label">Original step</p>
-        <p class="original"><del id="revised-original"></del></p>
-        <p id="revised-message" class="notice notice-warn" hidden></p>
-        <div class="field">
-          <label for="revised-text">Proposed step (you can edit it)</label>
-          <textarea id="revised-text" rows="3" maxlength="600" aria-describedby="revised-count revised-hint revised-error"></textarea>
-          <p class="help" id="revised-count">0 / 600 characters</p>
-          <p class="help" id="revised-hint" hidden>You changed the text. Use "Save my edit" to keep your changes; "Accept" keeps ORYN's wording.</p>
+      <div class="bench-body">
+        <section class="revised" aria-labelledby="revised-title">
+          <h2 id="revised-title" class="visually-hidden">The step</h2>
+          <p class="step-label step-label-then">The old step</p>
+          <p class="step-old" id="revised-original"></p>
+          <p id="revised-message" class="notice" hidden></p>
+          <label for="revised-text" class="step-label step-label-now">The new step <span class="step-label-hint">(you can edit it)</span></label>
+          <div class="step-edit">
+            <div class="step-edit-marks" id="revised-marks" aria-hidden="true"></div>
+            <textarea id="revised-text" rows="2" maxlength="600" spellcheck="true" aria-describedby="revised-hint revised-error wording-source"></textarea>
+          </div>
           <p class="field-error" id="revised-error"></p>
-        </div>
-        <p class="help" id="wording-source"></p>
-        <div class="actions">
-          <button type="button" id="review-accept" class="btn btn-primary">Accept</button>
-          <button type="button" id="review-edit" class="btn btn-secondary">Save my edit</button>
-          <button type="button" id="review-reject" class="btn btn-danger">Reject</button>
-        </div>
-      </section>
+          <p class="help" id="revised-hint" hidden>You changed the text. Use “Save my edit” to keep your changes; “Accept” keeps ORYN's wording.</p>
+          <div class="actions">
+            <button type="button" id="review-accept" class="btn btn-primary" data-magnetic>Accept</button>
+            <button type="button" id="review-edit" class="btn">Save my edit</button>
+            <button type="button" id="review-reject" class="btn btn-danger">Reject</button>
+          </div>
+          <p class="help step-foot"><span id="wording-source"></span> <span id="revised-count">0 / 600 characters</span></p>
+        </section>
 
-      <div class="actions actions-end">
-        <button type="button" class="btn btn-secondary back-steps" hidden>Back to the guide</button>
-        <button type="button" class="btn btn-link start-over">Start over</button>
+        <section class="findings" aria-labelledby="review-title">
+          <h2 id="review-title">Why ORYN thinks so</h2>
+          <p class="help">High, Medium, Low and No match come from fixed rules about the evidence. They are not probabilities.</p>
+          <p id="mappings-empty" class="empty" hidden>ORYN could not link any part of the step to a control in the old screenshot. You can still write the updated step yourself above.</p>
+          <div id="mapping-cards" class="finding-list"></div>
+        </section>
+
+        <details class="fold" id="work-box">
+          <summary>How this comparison was made</summary>
+          <div id="clauses-wrap" hidden>
+            <h3>How ORYN split the step</h3>
+            <ol id="clauses" class="clauses"></ol>
+          </div>
+          <dl class="facts" id="facts"></dl>
+          <p id="regions-note" class="help"></p>
+          <p id="engine-info" class="help"></p>
+        </details>
+
+        <details id="history-box" class="fold" hidden>
+          <summary>Change history for this step</summary>
+          <ol id="history-list" class="history-list"></ol>
+        </details>
+
+        <div class="bench-end">
+          <button type="button" class="btn back-steps" hidden>Back to the guide</button>
+          <button type="button" class="text-link start-over">Start over</button>
+        </div>
       </div>
     </section>
 
-    <!-- 5. Updated guide -->
-    <section id="screen-guide" class="screen" aria-labelledby="guide-title" hidden>
-      <h1 id="guide-title" tabindex="-1">Updated guide</h1>
+    <!-- 5. Updated step -->
+    <section id="screen-guide" class="screen page final" aria-labelledby="guide-title" hidden>
+      <h1 id="guide-title" tabindex="-1">Updated step</h1>
       <div id="guide-accepted">
-        <p class="label">Updated step</p>
         <p class="accepted-text" id="guide-text"></p>
-        <p class="label">Original step</p>
-        <p class="original" id="guide-original"></p>
+        <p class="final-old"><span class="step-label step-label-then">It used to say</span><span id="guide-original"></span></p>
         <div class="actions">
-          <a id="download-html" class="btn btn-primary" href="#" download>Download HTML guide</a>
-          <a id="download-json" class="btn btn-secondary" href="#" download>Download JSON</a>
+          <a id="download-html" class="btn btn-primary btn-large" href="#" download data-magnetic>Download as HTML</a>
+          <a id="download-json" class="btn btn-large" href="#" download>Download as JSON</a>
+          <button type="button" class="btn btn-large print-page">Print or save as PDF</button>
         </div>
-        <button type="button" class="btn btn-secondary print-page">Print or save as PDF</button>
-        <p class="help">The downloaded HTML page can also be printed to PDF from your browser.</p>
+        <p class="help">The HTML page holds the new step, both screenshots with the controls marked, and the change history.</p>
       </div>
       <div id="guide-rejected" hidden>
         <p class="lead">You rejected the suggested step, so there is nothing to export. You can review it again or start over with other screenshots.</p>
         <div class="actions">
-          <button type="button" id="review-again" class="btn btn-secondary">Review again</button>
+          <button type="button" id="review-again" class="btn btn-primary">Review again</button>
         </div>
       </div>
-      <div class="actions">
+      <div class="actions final-next">
         <button type="button" class="btn btn-primary back-steps" hidden>Back to the guide</button>
-        <button type="button" class="btn btn-secondary start-over">Start over</button>
+        <button type="button" class="btn start-over">Start over</button>
       </div>
     </section>
 
     <!-- 6. Multi-step guide -->
-    <section id="screen-steps" class="screen" aria-labelledby="steps-title" hidden>
+    <section id="screen-steps" class="screen page" aria-labelledby="steps-title" hidden>
       <h1 id="steps-title" tabindex="-1">Guide</h1>
-      <p id="steps-banner" class="banner" hidden></p>
-      <p id="steps-summary" class="lead"></p>
-      <ol id="steps-list" class="cards steps-list"></ol>
+      <p id="steps-banner" class="banner banner-quiet" hidden></p>
+      <div class="steps-progress" id="steps-progress" aria-hidden="true"></div>
+      <p id="steps-summary" class="steps-summary"></p>
+      <ol id="steps-list" class="steps-list"></ol>
       <p id="steps-empty" class="empty" hidden>This guide has no steps yet. Add the first one.</p>
       <div class="actions">
         <button type="button" id="add-step" class="btn btn-primary">Add a step</button>
-        <a id="guide-html" class="btn btn-secondary" href="#" download>Download guide (HTML)</a>
-        <a id="guide-json" class="btn btn-secondary" href="#" download>Download guide (JSON)</a>
-        <button type="button" class="btn btn-secondary print-page">Print or save as PDF</button>
+        <a id="guide-html" class="btn" href="#" download>Download guide (HTML)</a>
+        <a id="guide-json" class="btn" href="#" download>Download guide (JSON)</a>
+        <button type="button" class="btn print-page">Print or save as PDF</button>
       </div>
       <p id="guide-export-note" class="help"></p>
-      <div class="actions actions-end">
+      <div class="bench-end">
         <button type="button" id="delete-guide" class="btn btn-danger">Delete this guide</button>
       </div>
     </section>
   </main>
 
   <footer class="site-footer">
-    <div class="wrap">
-      <p>ORYN only suggests controls it can read in your screenshots. A person always decides the final step.</p>
-    </div>
+    <p>ORYN only suggests controls it can read in your screenshots. A person always decides the final step.</p>
   </footer>
 </body>
 </html>

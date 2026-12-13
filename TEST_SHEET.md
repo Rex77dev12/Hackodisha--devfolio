@@ -22,36 +22,52 @@ Words used here:
 - Bad: it exits, or says the port is already in use. (If the port is busy, close the other program using it and try again.)
 
 1.3 Open `http://127.0.0.1:8000` in Chrome or Firefox.
-- Good: the ORYN start page appears with three buttons: "Update a guide", "Try the demo example" and "Try the example guide (3 steps)".
+- Good: the ORYN start page appears with the title "Find where the button went" and two buttons: "Find the new path" and "Use my own screenshots".
 - Bad: a blank page, a browser error page, or missing buttons.
 
 ## 2. The demo example
 
-2.0 Look at the first page before pressing anything.
-- Good: a dark page with a large ORYN title, a "Then" card with the old Settings step crossed out and a "Now" card with the PN avatar step. The note under them says this is what ORYN suggests for the demo.
-- Bad: white page with no styling, text you can't read, or overlapping boxes.
+2.0 Look at the first page before pressing anything, then move the mouse over it.
+- Good: a light page with a red sheet and a blue sheet standing in 3D, one behind the other. They turn slightly with the mouse. The mouse pointer is a small glass bead with a dot in the middle.
+- Bad: no styling, text you can't read, an empty space where the sheets should be, or a pointer that lags behind the dot so you miss what you aim at.
 
-2.1 Press "Try the demo example".
-- Good: a "Reading both screenshots…" message shows for up to about 15 seconds the first time, then the Comparison page opens. A banner at the top says it is a prepared example.
+2.0a Scroll down to "Six ways a screen can change" and move the mouse over the list.
+- Good: the picture on the right changes to the pair you point at. Red and blue text slide together.
+- Bad: the picture does not change, or stays blurred.
+
+2.1 Press "Find the new path".
+- Good: a "Reading both screens" page shows for up to about 15 seconds the first time. Then the two sheets slide into one, part again, and two small pieces of the old screen fly along a line to the current one. A line under the heading says it is a prepared example.
 - Bad: it spins for more than a minute, or shows an error.
 
-2.2 Look at the two screenshots on the Comparison page.
+2.1a Run it again and press "Skip" while it plays.
+- Good: it jumps to the end within about a second.
+- Bad: nothing happens, or the picture breaks.
+
+2.1b Drag the 3D view. Then move the slider under it from "Now" to "Then" and back. Then press "Reset view".
+- Good: the view turns with the mouse. The pieces travel back to the old screen and out again. Reset brings back the first view.
+- Bad: it jumps, or you cannot get back.
+
+2.1c Press "Overprint" and move the mouse over the picture.
+- Good: both screens lie exactly on top of each other. Around the mouse a round window shows one screen only. The slider fades from one screen to the other.
+- Bad: text that did not change looks doubled after two seconds.
+
+2.2 Press "Side by side" and look at the two screenshots.
 - Good: the old screenshot has solid outlines around the Settings gear and Billing. The current screenshot has outlines around the "PN" avatar and "Plans & payments".
 - Bad: outlines sit on the wrong thing, or no outlines at all.
 
-2.3 Untick "Show changed areas".
-- Good: the faint dashed boxes disappear. The solid outlines stay. Tick it again and the dashed boxes come back.
+2.3 Untick "Changed areas".
+- Good: the hatched areas disappear. The solid outlines stay. Tick it again and they come back.
 - Bad: nothing changes, or the solid outlines disappear too.
 
-2.3a Under the screenshots, find "Scrub between then and now" and drag the slider left and right (or click it and use the arrow keys).
-- Good: the old screenshot wipes over the current one up to a thin line that follows the slider. Far left shows only the current screenshot, far right only the old one.
+2.3a Under the screenshots, find "Wipe from then to now" and drag the slider left and right (or click it and use the arrow keys).
+- Good: the current screenshot wipes over the old one up to a thin line that follows the slider. Far left ("Then") shows only the old screenshot, far right ("Now") only the current one.
 - Bad: the slider does nothing, the line does not move, or a screenshot is missing.
 
-2.4 Read the suggestion cards under "Review suggestions".
-- Good: two cards. One says Settings was "Replaced" by the PN avatar, the other says Billing was "Renamed" to Plans & payments. Both say "Medium" confidence, not "High".
-- Bad: either card says "High", or a card is missing.
+2.4 Read the two findings under "Why ORYN thinks so", then click one.
+- Good: one says Settings was "Replaced" by PN, the other says Billing was "Renamed" to Plans & payments. Both say "Medium", not "High". Clicking one opens what was observed and what was inferred, and the 3D view leans towards that control. The heading at the top says "probably".
+- Bad: either says "High", one is missing, or you see a percentage next to a confidence label. (Percentages for how clearly the text was read are fine.)
 
-2.5 Read the "Revised step" box.
+2.5 Read the box under "The new step".
 - Good: the proposed step reads: Open your profile menu (the "PN" avatar in the top-right corner), then select Plans & payments.
 - Bad: empty, or it still talks about a Settings gear.
 
@@ -60,18 +76,18 @@ Words used here:
 - Bad: the box is missing or empty.
 
 2.7 Press "Accept".
-- Good: the "Updated guide" page shows the new step and the old step under it.
+- Good: the "Updated step" page shows the new step and the old step under it.
 - Bad: an error, or the old step is shown as the updated one.
 
-2.8 Press "Download HTML guide" and open the file.
+2.8 Press "Download as HTML" and open the file.
 - Good: a page with the updated step, the original step crossed out, both screenshots with outlines, and a "Change history" section you can open that now also lists "accepted".
 - Bad: the download fails, images are missing, or the page is blank.
 
-2.9 Press "Download JSON".
+2.9 Press "Download as JSON".
 - Good: a .json file downloads. Opened in a text editor, it contains the updated step text.
 - Bad: the download fails or the file is empty.
 
-2.10 Press "Print or save as PDF" on the Updated guide page.
+2.10 Press "Print or save as PDF" on the Updated step page.
 - Good: the browser print window opens. The preview shows the step text without the site header, footer or buttons. Choosing "Save as PDF" makes a readable PDF.
 - Bad: nothing opens, or the preview is mostly buttons and menus.
 
@@ -81,7 +97,7 @@ Words used here:
 
 ## 3. The other five examples
 
-Go to "Update a guide". Scroll down to "Or try an example pair". Press each one below.
+Press "New comparison" at the top. Scroll down to "Or try an example pair". Press each one below. "Card" means a finding under "Why ORYN thinks so".
 
 3.1 "Moved: Export left the toolbar for the sidebar".
 - Good: one card saying "Moved" with "High" confidence. Proposed step: Click Export at the bottom of the left sidebar.
@@ -92,23 +108,23 @@ Go to "Update a guide". Scroll down to "Or try an example pair". Press each one 
 - Bad: "No match", or the step still says Log out.
 
 3.3 "Removed: Archive has no equivalent".
-- Good: one card saying "Missing", "No match". No proposed step. The message reads: The original control was not found in the current screenshot. The workflow may have changed. Please inspect the current product or provide another screenshot.
+- Good: one card saying "Missing", "No match". In the 3D view the Archive button falls to the floor. No proposed step. The message reads: The original control was not found in the current screenshot. The workflow may have changed. Please inspect the current product or provide another screenshot.
 - Bad: ORYN invents a replacement for Archive.
 
 3.4 "Ambiguous: two Share buttons now".
 - Good: one card saying "Uncertain", "Low", with a message asking you to choose. The "Accept" button is greyed out until you choose.
 - Bad: ORYN picks one of the two Share buttons by itself.
 
-3.5 On that same Ambiguous card, open the list of possible matches and press "Share file".
-- Good: the card now shows Share file as the match. The proposed step mentions Share file. "Accept" now works. The change history gets a line "Picked a match by hand (Share file)".
+3.5 On that same Ambiguous card, find "Share file" in the list of possible matches and press "Use this one".
+- Good: the card now shows Share file as the match, and the hanging piece in the 3D view flies to it. The proposed step mentions Share file. "Accept" now works. The change history gets a line "Picked a match by hand (Share file)".
 - Bad: nothing changes, or it picks Share project.
 
-3.6 Run "Moved" again, open its list of possible matches, and press "None of these match".
+3.6 Run "Moved" again, click the finding, press "See the scores or choose a different match", and press "None of these match".
 - Good: the card changes to "Missing", "No match". The proposed step goes away and the "control was not found" message appears instead.
 - Bad: it still shows Export as the match.
 
 3.7 "Major redesign: top navigation replaced by a dark sidebar".
-- Good: a yellow notice says the layout changed a lot. One card "Renamed", "Medium". Proposed step: Open Analytics near the top of the left sidebar.
+- Good: a boxed notice says the layout changed. One card "Renamed", "Medium". Proposed step: Open Analytics near the top of the left sidebar.
 - Bad: no layout notice, or "High" confidence.
 
 ## 4. Accept, edit and reject
@@ -116,11 +132,11 @@ Go to "Update a guide". Scroll down to "Or try an example pair". Press each one 
 Use any example that has a proposed step (for example "Moved").
 
 4.1 Change the text in the proposed step box, then press "Accept".
-- Good: a hint appears as soon as you type, saying "Save my edit" keeps your changes. After Accept, the Updated guide shows ORYN's wording, not yours.
+- Good: a hint appears as soon as you type, saying "Save my edit" keeps your changes. After Accept, the Updated step page shows ORYN's wording, not yours.
 - Bad: no hint, or Accept keeps your typed text.
 
 4.2 Go back, change the text, then press "Save my edit".
-- Good: the Updated guide shows exactly your text. The history lists "Saved an edited step".
+- Good: the Updated step page shows exactly your text. The history lists "Saved an edited step".
 - Bad: your text is lost or changed.
 
 4.3 Clear the box completely and press "Save my edit".
@@ -137,7 +153,7 @@ Use any example that has a proposed step (for example "Moved").
 
 ## 5. Your own uploads
 
-On "Update a guide", use the file pickers.
+Press "New comparison" and use the file pickers.
 
 5.1 Press "Compare" with nothing filled in.
 - Good: red messages under each empty field: "Choose a screenshot." for both pictures and "Type the old instruction from the tutorial." The cursor jumps to the first problem.
@@ -151,8 +167,12 @@ On "Update a guide", use the file pickers.
 - Good: red message "Use a PNG or JPEG image." under that field.
 - Bad: no message, or a crash.
 
-5.4 Rename a text file to end in .png and pick it, fill everything else, press "Compare".
-- Good: a red box at the top: "The old file is not a readable PNG or JPEG image." (or "new file" for the second one).
+5.2a Drop a picture from your computer onto one of the two frames. For the other, copy a screenshot and press Ctrl+V.
+- Good: the frame lights up while you hold the picture over it, then shows the picture. The pasted one lands in the empty frame.
+- Bad: the browser opens the picture instead, or nothing happens.
+
+5.4 Rename a text file to end in .png and pick it. Then fill everything else and press "Compare".
+- Good: a message under the field says the file could not be opened as an image. After Compare, a dark box at the top: "The old file is not a readable PNG or JPEG image." (or "new file" for the second one).
 - Bad: a long technical error, or the page freezes.
 
 5.5 Pick a picture bigger than 8 MB.
@@ -173,8 +193,8 @@ On "Update a guide", use the file pickers.
 
 ## 6. The example guide (several steps)
 
-6.1 From the start page, press "Try the example guide (3 steps)".
-- Good: after up to about 30 seconds, a page titled "Guide: Example: Kettle Studio help: change your plan and profile" lists 3 steps, all "Not reviewed yet". Step 3 has a yellow note saying ORYN could not find a control.
+6.1 On the start page, under the list of examples, press "Open the example guide with 3 steps".
+- Good: after up to about 30 seconds, a page titled "Example: Kettle Studio help: change your plan and profile" lists 3 steps, all "Not reviewed yet". Step 3 has a boxed note saying ORYN could not find a control.
 - Bad: fewer than 3 steps, or an error.
 
 6.2 Look at step 2.
@@ -202,7 +222,7 @@ On "Update a guide", use the file pickers.
 - Bad: it deletes without asking, or deletes the wrong step.
 
 6.8 Press "Print or save as PDF" on the guide page.
-- Good: the print preview shows the step cards without buttons.
+- Good: the print preview shows the steps without buttons.
 - Bad: the preview is mostly buttons.
 
 6.9 Press "Delete this guide" and confirm.
@@ -211,7 +231,7 @@ On "Update a guide", use the file pickers.
 
 ## 7. Building your own guide
 
-7.1 On "Update a guide", open "Updating several steps? Start a guide", type a name, press "Start the guide".
+7.1 Press "New comparison", open "Updating several steps? Start a guide", type a name, press "Start the guide".
 - Good: a guide page with your name, no steps, and "This guide has no steps yet. Add the first one."
 - Bad: an error, or the name is missing.
 
@@ -231,7 +251,7 @@ On "Update a guide", use the file pickers.
 - Good: it compares using the screenshots from step 1, without asking for files.
 - Bad: red "Choose a screenshot." messages, or the error "Add both screenshots: the old one and the current one."
 
-7.6 Inside a guide, look for the "Start over" button on the Comparison and Updated guide pages.
+7.6 Inside a guide, look for the "Start over" button on the result and Updated step pages.
 - Good: it is replaced by "Back to the guide", so you cannot lose a step by accident.
 - Bad: "Start over" is there and removes the step.
 
@@ -244,7 +264,7 @@ On "Update a guide", use the file pickers.
 ORYN forgets everything after 30 minutes without use. To test this quickly, stop the server (Ctrl+C) and start it with a 1-minute limit: in the `backend` folder run `ORYN_SESSION_TTL_MINUTES=1 uv run uvicorn app.main:app --port 8000`. (On Windows PowerShell, first run `$env:ORYN_SESSION_TTL_MINUTES=1`, then `uv run uvicorn app.main:app --port 8000`.)
 
 8.1 Run the demo example, wait 2 minutes doing nothing, then press "Accept".
-- Good: a red box: "This comparison has expired or was deleted. Please start over." with a "Start over" button that works.
+- Good: a dark box: "This comparison has expired or was deleted. Please start over." with a "Start over" button that works.
 - Bad: a technical error, or it accepts anyway.
 
 8.2 Start the example guide, wait 2 minutes, then press "Review" on a step.
@@ -252,7 +272,7 @@ ORYN forgets everything after 30 minutes without use. To test this quickly, stop
 - Bad: the page gets stuck with buttons greyed out.
 
 8.3 Stop the server while the page is open, then press any button.
-- Good: a red box: "Could not reach the ORYN server. Check that it is running and try again."
+- Good: a dark box: "Could not reach the ORYN server. Check that it is running and try again."
 - Bad: nothing happens, or the page freezes.
 
 Restart with plain `make run` when done.
@@ -273,28 +293,36 @@ Put the mouse aside for this part.
 - Good: every button works with Enter.
 - Bad: any guide button you cannot reach.
 
+9.4 Tab to the 3D view on a result and press the arrow keys.
+- Good: a frame shows around it and the view turns.
+- Bad: the page scrolls instead.
+
+9.5 Press "Motion on" in the header so it says "Motion off", then run the demo.
+- Good: nothing moves by itself, the result is there at once, and your normal mouse pointer is back. Reload the page: it still says "Motion off".
+- Bad: anything still slides or fades.
+
 ## 10. Phone-sized screen
 
 In Chrome press F12, then the phone icon (device toolbar), and choose a phone like "iPhone 12".
 
 10.1 Go through the demo example.
-- Good: the two screenshots stack one above the other. Text does not run off the side. Outlines still sit on the right controls.
+- Good: the heading, the 3D view and the new step come one below the other. Under "Side by side" the two screenshots stack. Text does not run off the side. Outlines still sit on the right controls.
 - Bad: you have to scroll sideways, or outlines are shifted.
 
 10.2 Open the example guide.
-- Good: the step cards and their buttons fit the screen and wrap onto new lines.
+- Good: the steps and their buttons fit the screen and wrap onto new lines.
 - Bad: buttons overlap or are cut off.
 
 ## 11. Optional: Claude vision
 
 Only if someone has put a Claude API key in `.env` and started the server with `make run-vision`. Using it costs a little money per comparison.
 
-11.1 Tick "Also ask Claude vision" and run the demo example.
-- Good: the line under the screenshots mentions Claude. The suggestions are the same or better, and never name a control that is not in the screenshot.
+11.1 Tick "Also ask Claude vision for a second opinion" and run the demo example.
+- Good: "How this comparison was made" mentions Claude. The suggestions are the same or better, and never name a control that is not in the screenshot.
 - Bad: an error, or Claude suggests a control you cannot see in the picture.
 
 11.2 Without a key, look at the same tickbox.
-- Good: it is greyed out with the note "Claude vision is not set up on this server."
+- Good: it is greyed out with the note "Claude vision is off: no ANTHROPIC_API_KEY is set on the server."
 - Bad: you can tick it and get an error.
 
 ## What to send back

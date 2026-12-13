@@ -1,5 +1,5 @@
 # ORYN developer commands. Run from this folder. Needs uv.
-.PHONY: install run run-vision test lint eval fixtures clean
+.PHONY: install run run-vision test test-ui lint eval fixtures clean
 
 install:
 	cd backend && uv sync
@@ -14,6 +14,10 @@ run-vision:
 
 test:
 	cd backend && uv run pytest
+
+# Page helpers. Needs Node 22 or newer, no packages.
+test-ui:
+	node --test frontend_tests/core.test.mjs
 
 lint:
 	cd backend && uv run ruff check app tests ../scripts

@@ -23,7 +23,10 @@ Plainly, so judges and users know where ORYN stops.
 - **OCR word splitting** uses a small vocabulary. Glued words not in it stay glued.
 - **Not deployed.** It runs locally. Sessions are kept in memory, so a restart loses them, and
   it is meant for one user at a time.
-- **The interface has not been checked in a real browser** by the person who wrote it (no browser
-  was available while building). It was checked by tests against the API and by reading the code.
-  This includes the guide screen added later. [TEST_SHEET.md](TEST_SHEET.md) is the checklist for
-  checking it by hand.
+- **The interface has been checked in Chrome, and briefly in Edge, on one Windows laptop.** Firefox,
+  Safari, real phones and screen readers have not been tried. [TESTING.md](TESTING.md) lists what was
+  checked and [TEST_SHEET.md](TEST_SHEET.md) is the checklist for doing it by hand.
+- **The 3D view needs WebGL2 and a graphics chip.** Without them ORYN shows the flat side by side
+  view, which has the same information. On a small phone the overprint view gets crowded when a step
+  names several controls close together.
+- **The 3D view shows at most 8 controls from one step.** The findings list shows all of them.

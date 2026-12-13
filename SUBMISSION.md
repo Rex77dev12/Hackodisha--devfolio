@@ -31,13 +31,19 @@ checked against the OCR results before it is used.
 something is missing it says so in plain words; when two controls fit it asks; confidence is
 honest (renames are Medium at best); and a person approves every change.
 
+**The interface:** the old screen is red ink, the current one is blue. Printed on top of each
+other they turn black where nothing changed. Then each control is cut out of the old screenshot and
+followed in 3D to where it is now. A removed control falls to the floor. It is drawn from the real
+result, so it works the same on your own screenshots, and the page works without 3D too.
+
 **Built with:** Python, FastAPI, RapidOCR (PaddleOCR models on ONNX Runtime), Pillow, NumPy,
-Pydantic, plain HTML/CSS/JavaScript, optional Anthropic Claude API, pytest.
+Pydantic, plain HTML/CSS/JavaScript, WebGL2 (no 3D library), optional Anthropic Claude API, pytest.
 
 **Implemented:** single-step comparison end to end, six test screenshot pairs (moved, renamed,
 removed, ambiguous, major redesign, and the demo), reviewer choose/accept/edit/reject, HTML and
 JSON export, multi-step guides (up to 20 steps, screenshot reuse, one export), change history,
-print to PDF, 39 automated tests, a baseline comparison.
+print to PDF, 3D, overprint and side by side views, 39 backend tests, 13 page tests, a baseline
+comparison.
 
 **Planned:** uploading a whole guide in one go, reading icon-only controls, learning synonyms from accepted
 edits, docs-tool integrations, hosted version.
@@ -51,5 +57,7 @@ honest instead of making every answer look certain.
 **Repository:** https://github.com/Rex77dev12/Hackodisha--devfolio (private for now, see RULES.md
 about access).
 
-**Links to fill in:** demo video URL, screenshots of
-the interface, team members.
+**Screenshots of the interface:** `docs/images/landing.png`, `result.png`, `overprint.png`,
+`removed.png` and `ambiguous.png`.
+
+**Links to fill in:** demo video URL, team members.

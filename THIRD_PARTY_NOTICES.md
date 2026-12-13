@@ -1,6 +1,12 @@
 # Third-party components
 
-ORYN's own code is MIT licensed (see LICENSE). It depends on these packages, installed by uv
+ORYN's own code is MIT licensed (see LICENSE).
+
+One third-party file is copied into this repository: the **Archivo** font
+(`frontend/fonts/archivo-latin.woff2`, Latin characters only), by The Archivo Project Authors,
+under the SIL Open Font License 1.1. The licence text is in `frontend/fonts/OFL.txt`.
+
+The frontend uses no JavaScript libraries. The backend depends on these packages, installed by uv
 and not copied into this repository:
 
 | Component | Used for | License |

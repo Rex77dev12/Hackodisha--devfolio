@@ -12,6 +12,8 @@ Built for **HackOdisha 6.0** (Devfolio, online, 12 to 13 December 2026) by team 
 > The demo screenshots are a fictional app drawn for this project (see
 > [fixtures/README.md](fixtures/README.md)); the analysis runs live on them every time.
 
+![The result: each control followed from the old screen to the current one](docs/images/result.png)
+
 ## The problem
 
 Software changes faster than its documentation. Buttons move, menus get renamed, whole
@@ -113,7 +115,8 @@ flowchart LR
 | Optional Claude vision second opinion with guardrails (tested with a fake client only) | Tested live against the Claude API |
 | Guides of up to 20 steps: reorder, remove, reuse the previous step's screenshots, one export for the whole guide | Evaluation on real product screenshots |
 | Change history for each step, shown on screen and in exports; Print or save as PDF button | |
-| Six synthetic test pairs, a 3-step example guide, 39 automated tests, a baseline comparison | |
+| 3D view of both screens, overprint and side by side views, drag and drop, paste; works without 3D, by keyboard, on phones | |
+| Six synthetic test pairs, a 3-step example guide, 39 backend tests, 13 page tests, a baseline comparison | |
 
 ## Run it locally
 
@@ -126,16 +129,32 @@ make install      # uv sync in backend/ (about 470 MB, mostly OCR and OpenCV)
 make run          # http://127.0.0.1:8000
 ```
 
-Then open http://127.0.0.1:8000 and press **Try the demo example**.
+Then open http://127.0.0.1:8000 and press **Find the new path**.
 
 Optional Claude vision: `cd backend && uv sync --extra vision`, copy `.env.example` to `.env`,
 put your key in `ANTHROPIC_API_KEY`, and start the server with that environment loaded
 (`make run-vision`). Without a key ORYN works exactly the same, minus the second opinion.
 
-Other commands: `make test`, `make lint`, `make eval` (writes [docs/eval_results.md](docs/eval_results.md)),
+Other commands: `make test`, `make test-ui` (needs Node 22+), `make lint`, `make eval` (writes [docs/eval_results.md](docs/eval_results.md)),
 `make fixtures` (redraws the demo screenshots).
 
 For hands-on testing in a browser, follow [TEST_SHEET.md](TEST_SHEET.md).
+
+## The interface
+
+Red ink is the old screen, blue ink is today's. Printed on top of each other they turn black where
+nothing changed, so change is visible before you read a word. Three views show the same result:
+
+- **In depth**: both screens in 3D, with each control cut out of the old one and followed to its new
+  place. Drag to turn it. The slider moves between then and now.
+- **Overprint**: one screen on top of the other.
+- **Side by side**: plain screenshots with numbered outlines, and a wipe.
+
+![A removed control falls off the screen instead of being matched to something else](docs/images/removed.png)
+
+It is plain HTML, CSS and JavaScript with no libraries and no build step. The 3D is WebGL2 written
+for this page; without it ORYN shows the flat views. A **Motion** switch in the header turns all
+animation off. Design decisions, tokens and how to extend it are in [DESIGN.md](DESIGN.md).
 
 ## Testing and evaluation
 
@@ -145,6 +164,8 @@ For hands-on testing in a browser, follow [TEST_SHEET.md](TEST_SHEET.md).
   messages for bad uploads, the vision guardrails (with a fake client: invented ids, invented
   wording, refusal, bad JSON, network error), and the pairs again after resizing the current
   screenshot to 75% and 150% and saving it as JPEG.
+- 13 unit tests for the page's helpers (`make test-ui`), and a browser pass over every workflow in
+  Chrome, described in [TESTING.md](TESTING.md).
 - Baseline comparison (`make eval`): a find-the-same-word check gets 1 of 7 controls right on the
   six pairs; ORYN gets 7 of 7. These pairs were built alongside the engine, so this mostly shows
   the engine does what it was designed to do. Details and caveats in [TESTING.md](TESTING.md)
@@ -183,5 +204,5 @@ AMLABERS. Member names to be added by the team.
 
 ## License
 
-MIT, see [LICENSE](LICENSE). Third-party components are listed in
+MIT, see [LICENSE](LICENSE). The Archivo font is under the SIL Open Font License. Third-party components are listed in
 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
