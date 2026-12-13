@@ -298,6 +298,8 @@ function init() {
   });
   $("upload-form").addEventListener("submit", onCompare);
 
+  $("scrub-range").addEventListener("input", () => setScrub($("scrub-range").value));
+
   $("show-changed").addEventListener("change", () => {
     document.body.classList.toggle("hide-changed", !$("show-changed").checked);
   });
@@ -585,6 +587,25 @@ function addBox(overlay, box, img, className, label, title) {
   overlay.appendChild(b);
 }
 
+// Time scrub: wipes between the two real screenshots the server returned.
+function setScrub(value) {
+  const v = Math.max(0, Math.min(100, Number(value) || 0));
+  $("scrub-old").style.clipPath = "inset(0 " + (100 - v) + "% 0 0)";
+  $("scrub-line").style.left = v + "%";
+}
+
+function setupScrub(oldInfo, newInfo) {
+  const oldUrl = safePath(oldInfo.url);
+  const newUrl = safePath(newInfo.url);
+  if (!oldUrl || !newUrl) { $("scrub-wrap").hidden = true; return; }
+  $("scrub-old").src = oldUrl;
+  $("scrub-new").src = newUrl;
+  if (newInfo.width) { $("scrub-new").width = newInfo.width; $("scrub-new").height = newInfo.height; }
+  $("scrub-range").value = "50";
+  setScrub(50);
+  $("scrub-wrap").hidden = false;
+}
+
 function renderShots() {
   const r = state.result;
   const imgs = r.images || {};
@@ -594,6 +615,7 @@ function renderShots() {
   $("new-img").src = safePath(newInfo.url);
   if (oldInfo.width) { $("old-img").width = oldInfo.width; $("old-img").height = oldInfo.height; }
   if (newInfo.width) { $("new-img").width = newInfo.width; $("new-img").height = newInfo.height; }
+  setupScrub(oldInfo, newInfo);
 
   const oldOv = $("old-overlay");
   const newOv = $("new-overlay");
@@ -1128,6 +1150,9 @@ async function startOver() {
   state.openCandidates = new Set();
   $("old-img").removeAttribute("src");
   $("new-img").removeAttribute("src");
+  $("scrub-old").removeAttribute("src");
+  $("scrub-new").removeAttribute("src");
+  $("scrub-wrap").hidden = true;
   clear($("old-overlay"));
   clear($("new-overlay"));
   resetUploadForm();

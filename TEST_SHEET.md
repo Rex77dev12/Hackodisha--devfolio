@@ -27,6 +27,10 @@ Words used here:
 
 ## 2. The demo example
 
+2.0 Look at the first page before pressing anything.
+- Good: a dark page with a large ORYN title, a "Then" card with the old Settings step crossed out and a "Now" card with the PN avatar step. The note under them says this is what ORYN suggests for the demo.
+- Bad: white page with no styling, text you can't read, or overlapping boxes.
+
 2.1 Press "Try the demo example".
 - Good: a "Reading both screenshots…" message shows for up to about 15 seconds the first time, then the Comparison page opens. A banner at the top says it is a prepared example.
 - Bad: it spins for more than a minute, or shows an error.
@@ -38,6 +42,10 @@ Words used here:
 2.3 Untick "Show changed areas".
 - Good: the faint dashed boxes disappear. The solid outlines stay. Tick it again and the dashed boxes come back.
 - Bad: nothing changes, or the solid outlines disappear too.
+
+2.3a Under the screenshots, find "Scrub between then and now" and drag the slider left and right (or click it and use the arrow keys).
+- Good: the old screenshot wipes over the current one up to a thin line that follows the slider. Far left shows only the current screenshot, far right only the old one.
+- Bad: the slider does nothing, the line does not move, or a screenshot is missing.
 
 2.4 Read the suggestion cards under "Review suggestions".
 - Good: two cards. One says Settings was "Replaced" by the PN avatar, the other says Billing was "Renamed" to Plans & payments. Both say "Medium" confidence, not "High".

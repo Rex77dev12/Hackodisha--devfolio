@@ -26,8 +26,25 @@
 
     <!-- 1. Landing -->
     <section id="screen-landing" class="screen" aria-labelledby="landing-title">
+      <p class="hero-kicker">Interface time machine</p>
       <h1 id="landing-title" tabindex="-1">ORYN</h1>
       <p class="lead">Update outdated software tutorials by comparing an old screenshot with the current interface.</p>
+
+      <div class="then-now" aria-label="What ORYN does, shown with the demo example">
+        <div class="tn-card tn-then">
+          <p class="tn-tag">Then: the old tutorial step</p>
+          <p class="tn-step">Click the Settings gear in the top-right corner, then select Billing.</p>
+        </div>
+        <span class="tn-arrow" aria-hidden="true">&rarr;</span>
+        <div class="tn-card tn-now">
+          <p class="tn-tag">Now: ORYN's suggestion</p>
+          <p class="tn-step">Open your profile menu (the "PN" avatar in the top-right corner), then select Plans &amp; payments.</p>
+        </div>
+      </div>
+      <p class="tn-note">This is what ORYN suggests for the bundled demo screenshots. Try it yourself with the demo button below.</p>
+      <ul class="change-types" aria-label="Changes ORYN can find">
+        <li>unchanged</li><li>moved</li><li>renamed</li><li>replaced</li><li>missing</li>
+      </ul>
 
       <h2>How it works</h2>
       <ol class="steps">
@@ -147,6 +164,21 @@
           <ol class="legend" id="new-legend" aria-label="Highlighted in the current screenshot"></ol>
         </figure>
       </div>
+      <section class="scrub-wrap" id="scrub-wrap" aria-labelledby="scrub-title" hidden>
+        <h2 id="scrub-title">Scrub between then and now</h2>
+        <p class="help">Drag the slider to wipe from the old screenshot to the current one. If the two screenshots are different sizes, they will not line up exactly.</p>
+        <div class="scrub" id="scrub">
+          <img id="scrub-new" alt="Current screenshot">
+          <img id="scrub-old" class="scrub-old" alt="Old tutorial screenshot, shown over the current one up to the slider">
+          <div class="scrub-line" id="scrub-line" aria-hidden="true"></div>
+        </div>
+        <div class="scrub-controls">
+          <span class="then" aria-hidden="true">Then</span>
+          <input type="range" id="scrub-range" min="0" max="100" value="50" aria-label="How much of the old screenshot to show, in percent">
+          <span class="now" aria-hidden="true">Now</span>
+        </div>
+      </section>
+
       <p class="help key">Key: solid outline = control named in the step (old) or the chosen match (current); dotted outline with "?" = a possible match still to confirm; faint dashed box = area that changed visually.</p>
       <p id="regions-note" class="help"></p>
       <p id="engine-info" class="engine"></p>
